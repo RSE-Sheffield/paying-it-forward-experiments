@@ -1,0 +1,25 @@
+{
+  "dataset": "trial2-openalex30",
+  "criteria": "v3",
+  "prompt": "v1",
+  "input": "fulltext",
+  "reviewer": "human-group-consensus",
+  "fingerprints": {
+    "dataset": "fdfd8a5dd60e",
+    "criteria": "205c5500049a",
+    "prompt": "0f3a989c11d8",
+    "input": "4e926d166829",
+    "reviewer": "7e66babac6f2"
+  },
+  "reviewer_spec": {
+    "description": "The code the reviewers agreed on together after the second round of review, with the reason given. \"Unanimous\" means everyone's second-round codes already agreed.\n",
+    "kind": "human",
+    "name": "Group consensus"
+  },
+  "input_spec": {
+    "description": "The whole paper. A model gets title, journal, year and abstract, then the dataset's extracted full text inline; a person reads the full paper. The default input when none is given.\n",
+    "body": "text",
+    "template": "TITLE: {title}\n\nJOURNAL: {journal}  YEAR: {year}\n\nABSTRACT:\n{abstract}\n\nFULL TEXT:\n{text}\n"
+  },
+  "created_at": "2026-11-26T14:19:29+00:00"
+}

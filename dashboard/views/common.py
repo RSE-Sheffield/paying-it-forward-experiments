@@ -20,7 +20,10 @@ from pif.registry import KINDS
 # is always "further from the surface". Model/human/human_ai (a person's codes
 # revised by an AI review) are categorical slots 1-3, validated together for
 # both modes; slot 3 is a darker step in light mode (#0ca06c), since the slot's
-# own #1baf7a is under 3:1 against the surface.
+# own #1baf7a is under 3:1 against the surface. human_peer (second-round codes
+# made after seeing the other reviewers', and the group consensus) is slot 4.
+# The groups sit side by side in that fixed order, so the four pass as adjacent
+# pairs in both modes; light #eda100 is under 3:1, relieved by the table view.
 #
 # The nine categories are too many for distinct hues, so `mix` (in taxonomy
 # order) encodes both axes: hue is the data axis (categorical slots 1-3: blue,
@@ -37,14 +40,14 @@ _SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d36
 THEMES = {
     "light": dict(surface="#fcfcfb", page="#ffffff", ink="#0b0b0b", ink2="#52514e", muted="#898781",
                   grid="#e1e0d9", axis="#c3c2b7", seq=_SEQ, model="#2a78d6", human="#eb6834",
-                  human_ai="#0ca06c",
+                  human_ai="#0ca06c", human_peer="#eda100",
                   mix=["#184f95", "#2a78d6", "#6da7ec", "#892e01", "#c94908", "#fb7744",
                        "#056041", "#058f62", "#35be88"],
                   cat=["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"],
                   shades=(0.42, 0.72)),
     "dark": dict(surface="#1a1a19", page="#0e1117", ink="#f0efec", ink2="#c3c2b7", muted="#898781",
                  grid="#2c2c2a", axis="#383835", seq=_SEQ[::-1], model="#3987e5", human="#d95926",
-                 human_ai="#199e70",
+                 human_ai="#199e70", human_peer="#c98500",
                  mix=["#9ec5f4", "#3987e5", "#184f95", "#fea98c", "#d95926", "#8a2d01",
                       "#68dbaa", "#1a9e70", "#036042"],
                  cat=["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"],

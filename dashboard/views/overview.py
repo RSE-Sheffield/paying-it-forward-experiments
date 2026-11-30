@@ -115,16 +115,28 @@ def _dodge(values: list[float], eps: float, step: float) -> list[float]:
 
 # Reviewer groups in the axis dot plot, in their left-to-right order: (key,
 # legend name, plural, theme colour). A human reviewer whose id ends in
-# AI_REVIEW_SUFFIX is a person's codes revised by an AI review of them.
+# AI_REVIEW_SUFFIX is a person's codes revised by an AI review of them; one
+# ending in PEER_REVIEW_SUFFIX is a person's second round, made after seeing the
+# other reviewers' codes, and the consensus they then agreed sits with those.
 AI_REVIEW_SUFFIX = "-plus-ai-review"
+PEER_REVIEW_SUFFIX = "-plus-peer-review"
+CONSENSUS_REVIEWERS = {"human-group-consensus"}
 GROUPS = [("model", "Model", "Models", "model"), ("human", "Human", "Humans", "human"),
-          ("human-ai", "Human + AI review", "Human + AI reviews", "human_ai")]
+          ("human-ai", "Human + AI review", "Human + AI reviews", "human_ai"),
+          ("human-peer", "Human + peer review", "Human + peer reviews", "human_peer")]
+# Per number of groups: (spacing between groups, bar width, dodge step, dot size).
+GROUP_LAYOUT = {1: (0.0, 0.3, 0.065, 10), 2: (0.38, 0.3, 0.065, 10), 3: (0.29, 0.24, 0.056, 9),
+                4: (0.23, 0.19, 0.045, 8)}
 
 
 def reviewer_group(reviewer: str, kind: str) -> str:
     if kind != "human":
         return "model"
-    return "human-ai" if reviewer.endswith(AI_REVIEW_SUFFIX) else "human"
+    if reviewer.endswith(AI_REVIEW_SUFFIX):
+        return "human-ai"
+    if reviewer.endswith(PEER_REVIEW_SUFFIX) or reviewer in CONSENSUS_REVIEWERS:
+        return "human-peer"
+    return "human"
 
 
 def axis_mix(ctx: Context) -> tuple[go.Figure, pd.DataFrame]:
@@ -146,10 +158,9 @@ def axis_mix(ctx: Context) -> tuple[go.Figure, pd.DataFrame]:
 
     group = pd.Series([reviewer_group(r, k) for r, k in zip(exps.reviewer, exps.reviewer_kind)], index=exps.index)
     groups = [g for g in GROUPS if (group == g[0]).any()]
-    # Groups spread evenly around each level's tick; narrower with three.
-    spacing = {1: 0.0, 2: 0.38, 3: 0.29}[len(groups)]
+    # Groups spread evenly around each level's tick; narrower the more there are.
+    spacing, bar_width, step, dot = GROUP_LAYOUT[len(groups)]
     offsets = {g[0]: (i - (len(groups) - 1) / 2) * spacing for i, g in enumerate(groups)}
-    bar_width, step, dot = (0.3, 0.065, 10) if len(groups) < 3 else (0.24, 0.056, 9)
 
     fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.05,
                         subplot_titles=[title for title, _, _ in axes])
@@ -248,7 +259,8 @@ def render(ctx: Context | None) -> None:
     st.markdown("**Software and data, separately**")
     st.caption("Each experiment's consensus categories split by axis. Each dot is one experiment's share of papers "
                "at that level; within a level, models are on the left, then humans, then humans whose codes were "
-               "revised by an AI review. The faint bar behind each group runs from its lowest to its highest dot, "
+               "revised by an AI review, then humans' second-round codes made after seeing each other's, with "
+               "the consensus they agreed. The faint bar behind each group runs from its lowest to its highest dot, "
                "so a tall bar means reviewers in that group disagree on how often the level applies. Hover a "
                "dot for the experiment and its counts. Filter to one dataset in the sidebar to compare like with "
                "like.")

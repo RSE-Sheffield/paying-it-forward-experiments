@@ -1,0 +1,6 @@
+description: >
+  The code the reviewers agreed on together after the second round of review,
+  with the reason given. "Unanimous" means everyone's second-round codes
+  already agreed.
+kind: human
+name: Group consensus

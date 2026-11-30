@@ -1,0 +1,25 @@
+{
+  "dataset": "trial2-openalex30",
+  "criteria": "v3",
+  "prompt": "v1",
+  "input": "fulltext",
+  "reviewer": "human-edwin-plus-peer-review",
+  "fingerprints": {
+    "dataset": "fdfd8a5dd60e",
+    "criteria": "205c5500049a",
+    "prompt": "0f3a989c11d8",
+    "input": "4e926d166829",
+    "reviewer": "30cd58e681de"
+  },
+  "reviewer_spec": {
+    "description": "Edwin's second-round classification, made with the other reviewers' round-1 codes and reasoning shown, unnamed, beside Edwin's own. Papers all four reviewers agreed on in round 1 were not re-reviewed and keep that code.\n",
+    "kind": "human",
+    "name": "Edwin + peer review"
+  },
+  "input_spec": {
+    "description": "The whole paper. A model gets title, journal, year and abstract, then the dataset's extracted full text inline; a person reads the full paper. The default input when none is given.\n",
+    "body": "text",
+    "template": "TITLE: {title}\n\nJOURNAL: {journal}  YEAR: {year}\n\nABSTRACT:\n{abstract}\n\nFULL TEXT:\n{text}\n"
+  },
+  "created_at": "2026-11-26T14:19:29+00:00"
+}

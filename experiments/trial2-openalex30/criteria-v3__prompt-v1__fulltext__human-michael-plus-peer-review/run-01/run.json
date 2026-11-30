@@ -1,0 +1,17 @@
+{
+  "run": "run-01",
+  "status": "complete",
+  "started_at": null,
+  "finished_at": null,
+  "imported_at": "2026-11-26T14:19:29+00:00",
+  "reviewed_on": null,
+  "papers_total": 30,
+  "papers_judged": 30,
+  "failures": [],
+  "notes": "Second round of review, from the 'Michael' tab of the '2nd round classification' Google Sheet. The tab showed Michael's round-1 code and reasoning beside the other reviewers' round-1 codes and reasoning, unnamed (Reviewer 1 = Daren, Reviewer 2 = Edwin, Reviewer 3 = Matt). Category and reasoning are the '2nd Round Review' column and the reasoning beside it. Every column of the tab, including 'Stick or Twist', is kept in source.xlsx, renamed to say which round and reviewer it is. 24 papers were re-reviewed: Michael changed 6 codes and kept 18. The 6 papers marked 'All Agreed' (all four reviewers chose the same code in round 1) were not re-reviewed: they keep the round-1 code, with Michael's round-1 reasoning (W2941039746 W4362449286 W4404251589 W4289336805 W4407087659 W4401050146). For 10 papers Michael kept the round-1 code and left the reasoning blank; the reasoning is Michael's round-1 reasoning, marked as such (W2960678304 W3178473544 W2966406727 W3142058096 W3142292507 W4406850242 W4295249173 W4393952233 W4411069237 W2256384913). Corrected by hand: W4404251589 (S3D3 in the sheet) is imported as S3D1. It was not re-reviewed and every round-1 code was S3D1, so the sheet's code is a copying mistake.",
+  "code": {
+    "commit": "a53243515c1db37184ef9b7c3d1801f621acf198",
+    "dirty": false
+  },
+  "source_file": "source.xlsx"
+}

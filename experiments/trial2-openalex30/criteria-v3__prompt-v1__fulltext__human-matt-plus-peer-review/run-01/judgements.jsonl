@@ -1,0 +1,30 @@
+{"paper_id": "W3142292507", "category": "S2D1", "reasoning": "New data using platform specific software"}
+{"paper_id": "W2684263115", "category": "S2D1", "reasoning": "They do say code is available, but not that the code goes beyond existing libraries. Assuming any code availability statement translates to S1 seems too generous to me."}
+{"paper_id": "W3182144593", "category": "S2D1", "reasoning": "The new heuristic is, R packages are S2, even if they are not complex"}
+{"paper_id": "W2941039746", "category": "S3D3", "reasoning": "Not re-reviewed: all four reviewers chose S3D3 in round 1. Round-1 reasoning: Waffle"}
+{"paper_id": "W4362449286", "category": "S3D3", "reasoning": "Not re-reviewed: all four reviewers chose S3D3 in round 1. Round-1 reasoning: Review paper"}
+{"paper_id": "W4280535254", "category": "S2D1", "reasoning": "I can see why others disagreed, but there is data reuse AND new data"}
+{"paper_id": "W2960678304", "category": "S1D1", "reasoning": "Simulation data is data, that's a heuristic we agreed early and hasn't changed"}
+{"paper_id": "W4404251589", "category": "S3D1", "reasoning": "Not re-reviewed: all four reviewers chose S3D1 in round 1. Round-1 reasoning: Interesting paper! Collecting soundscapes definitely constitutes new data. But the most complex softare they use is Adobe Audition CC which I guess is the sound equivalent of photoshop"}
+{"paper_id": "W4289336805", "category": "S3D1", "reasoning": "Not re-reviewed: all four reviewers chose S3D1 in round 1. Round-1 reasoning: BEARCATS!"}
+{"paper_id": "W4409667251", "category": "S3D2", "reasoning": "I think SAS is more akin to Excel than R"}
+{"paper_id": "W3175185222", "category": "S2D1", "reasoning": "Confident on D1, they list a lot of packages, but don't state that they went beyond implementing those packages"}
+{"paper_id": "W3044421231", "category": "S3D3", "reasoning": "Review paper, heuristic applied"}
+{"paper_id": "W3207598275", "category": "S3D3", "reasoning": "My commitment to this is incredibly low, it's a terrible paper and the data claims are super sketchy"}
+{"paper_id": "W3178473544", "category": "S3D2", "reasoning": "No software mentioned AND you can do regression in Excel so there is no implied software either"}
+{"paper_id": "W4407087659", "category": "S3D3", "reasoning": "Not re-reviewed: all four reviewers chose S3D3 in round 1. Round-1 reasoning: No data was used for the research described in the article, and I can't see any software either (Lean?)"}
+{"paper_id": "W2950981545", "category": "S2D1", "reasoning": "\"The code used to model the core dynamics is described in Willis et al. 55\" so how is it new?"}
+{"paper_id": "W4406850242", "category": "S2D2", "reasoning": "Zero marks for reviewer 1, who even says in his reasoning for D3, \" Analysis of a public dataset\""}
+{"paper_id": "W2509118011", "category": "S3D2", "reasoning": "I agree on reflection that the new dataset is so heavily derived from WHO data it doesn't count as new"}
+{"paper_id": "W4295249173", "category": "S3D1", "reasoning": "The disagreement seems to be around the physical samples, but they did get data from those samples, so I stick with D1"}
+{"paper_id": "W3186554376", "category": "S2D1", "reasoning": "\"using a custom bioinformatics pipeline described elsewhere [28], with modifications\", is this S2 or S1? I can see the argument either way,"}
+{"paper_id": "W3161996347", "category": "S2D1", "reasoning": "I am happy with the new heuristic that packages = software"}
+{"paper_id": "W4393952233", "category": "S1D1", "reasoning": "I think the metric outputs count as new data, although I kinda see how the metric is just a transformation of existing data, if you wanted to look at it like that"}
+{"paper_id": "W3159641286", "category": "S2D1", "reasoning": "It's new XRD data, D1, it's using software, S2, the end"}
+{"paper_id": "W4401050146", "category": "S3D3", "reasoning": "Not re-reviewed: all four reviewers chose S3D3 in round 1. Round-1 reasoning: Proper narrative description, \"My analysis of the “Industrial Art in Relation to the Home Exhibition” shows the importance of exhibitions during the interwar period as barometers for gauging the public response to various forms of “good” design.\""}
+{"paper_id": "W4411069237", "category": "S3D3", "reasoning": "I can't see the disagreement?"}
+{"paper_id": "W2601136486", "category": "S2D1", "reasoning": "Tricky, they don't mention software, but you can't extract XRD with your eyeballs."}
+{"paper_id": "W2966406727", "category": "S2D1", "reasoning": "This seems to hinge on whether Nvivo is research software or not"}
+{"paper_id": "W2945725574", "category": "S3D3", "reasoning": "It's a review paper so my heuristic is no amount of analysis of the papers in the rview counts as new data"}
+{"paper_id": "W2256384913", "category": "S3D1", "reasoning": "Interviews are data. The end."}
+{"paper_id": "W3142058096", "category": "S3D1", "reasoning": "No software is documented, so surely this is the nverse problem of \"if they say they used data we believe them\". But is that fair? If someone didn't mention they used software to process 6x10^27 data points, would we blithely assume they did it by hand? We need a heuristic for this."}

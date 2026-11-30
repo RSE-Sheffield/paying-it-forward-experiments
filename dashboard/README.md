@@ -44,8 +44,9 @@ use.
 
   Below it, the category mix. First a dot plot by axis: each experiment's
   share of papers at every software level (S1–S3) and data level (D1–D3), with
-  models, humans and humans + AI review (reviewer ids ending
-  `-plus-ai-review`) side by side and a bar spanning each group's spread. Under
+  models, humans, humans + AI review (reviewer ids ending `-plus-ai-review`)
+  and humans + peer review (ids ending `-plus-peer-review`, with
+  `human-group-consensus`) side by side and a bar spanning each group's spread. Under
   it, a bar per experiment split into all nine categories by share of papers.
   Colour is the data axis and shade the software axis. Data notes list
   anything left out, such as unfinished runs, invalid judgements, or factors
@@ -54,7 +55,7 @@ use.
   - An agreement matrix for every experiment in view, by exact category,
     software axis or data axis.
   - Where they disagree, among everyone in view or one group (models, humans,
-    humans + AI review). A bar per boundary between levels (S2 / S3, D1 / D3
+    humans + AI review, humans + peer review). A bar per boundary between levels (S2 / S3, D1 / D3
     and so on) counts the papers that split on it. Below it, a grid of papers
     by experiments for each axis shows the level each chose, most split papers
     first; a divided cell is an experiment whose runs chose more than one level.

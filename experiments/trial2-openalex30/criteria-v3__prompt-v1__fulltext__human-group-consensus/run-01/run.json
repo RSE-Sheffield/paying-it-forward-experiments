@@ -1,0 +1,17 @@
+{
+  "run": "run-01",
+  "status": "complete",
+  "started_at": null,
+  "finished_at": null,
+  "imported_at": "2026-11-26T14:19:29+00:00",
+  "reviewed_on": null,
+  "papers_total": 30,
+  "papers_judged": 30,
+  "failures": [],
+  "notes": "From the 'Combined' tab of the '2nd round classification' Google Sheet: category is the 'Group Concensus' column and reasoning the 'Reasoning' beside it. On 24 papers the reasoning is only 'Unanimous': Edwin's, Matt's and Michael's second-round codes already agreed (6 of them were not re-reviewed because all four reviewers agreed in round 1). The other 6 were settled in discussion (W2684263115 W3207598275 W2950981545 W2966406727 W3142058096 W2601136486). The tab's other columns, each reviewer's second-round code and reasoning, the round-1 and round-2 distinct-code counts and the popular vote, are kept in source.xlsx. For W4404251589 the tab's Michael, Matt and Daren columns and the popular vote read S3D3, a copying mistake (every round-1 code was S3D1); the consensus itself reads S3D1.",
+  "code": {
+    "commit": "a53243515c1db37184ef9b7c3d1801f621acf198",
+    "dirty": false
+  },
+  "source_file": "source.xlsx"
+}
