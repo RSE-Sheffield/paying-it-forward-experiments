@@ -63,6 +63,7 @@ The code is one package, `pif/`, used by everything else:
 | `human.py` | export a review sheet for a person; import it back as a run |
 | `metrics.py` | consensus, agreement, Cohen's and Fleiss' kappa — shared by the dashboard and the analysis |
 | `content.py` | build a dataset's text from its PDFs |
+| `highlight/` | highlight evidence with rule sets, find an agent's quoted highlights, compare them, draw both on the PDFs |
 | `cli.py` | the `pif` command |
 
 `uv run pytest` tests the pipeline (resuming, the fixed-version check, review
@@ -225,6 +226,13 @@ uv run pif human import review-trial2-openalex30-criteria-v2-human-matt.xlsx
 
 To add a reviewer, create `factors/reviewers/human-<name>.yaml` with `kind: human` and `name:`.
 
+A person's codes revised after seeing other judgements are a new reviewer, not a
+repeat run, because runs are repeats under the same conditions:
+`human-<name>-plus-ai-review` after an AI review of them, `human-<name>-plus-peer-review`
+for a second round made with the other reviewers' codes and reasoning in view.
+`human-group-consensus` is the code the reviewers then agreed on together. The
+dashboard groups reviewers by these id endings.
+
 ### Adding a version of something
 
 - **Criteria or prompt:** add `factors/criteria/<new id>/criteria.md` or `factors/prompts/<new id>/`.
@@ -242,6 +250,143 @@ To add a reviewer, create `factors/reviewers/human-<name>.yaml` with `kind: huma
   and a `template` for the message. The placeholders are `papers.csv` columns plus
   `{abstract}` and `{text}`, or `{file}` to give the body as a file to an agent.
 - **Reviewer:** add `factors/reviewers/<id>.yaml`.
+
+## Highlighting evidence: rules vs an agent
+
+This experiment asks how close a long list of deterministic keyword rules gets to the passages an
+agent highlights when it classifies a paper. Both highlight the same text, the pdftotext output
+an agent reads as `paper.txt`, so they can be compared directly.
+
+**Evidence labels.** Each highlight has one of five labels, fixed in `pif/highlight/__init__.py`
+in the same way the category codes are fixed:
+
+| Label | Evidence for |
+|---|---|
+| `software-generated` | S1 |
+| `software-used` | S2 |
+| `software-utility` | S3. Generic tools such as Excel, SPSS or plotting software. |
+| `data-generated` | D1 |
+| `data-used` | D2 |
+
+### 1. The rules
+
+Rules live in `factors/rules/<id>/rules.yaml`. `v1` is a broad starter set of 51 rules. Each
+rule has an id, a label, and one of the following:
+
+- `regex`
+- `phrase`: literal text, matched at word boundaries.
+- `phrases`: a list of literal phrases.
+
+In a phrase, a space or hyphen between words matches either one or a line break, and `simulat*`
+matches any word ending. Two optional settings narrow a rule:
+
+- `unless` drops a hit when the sentence it is in matches a regex.
+- `skip_references` ignores the reference list. It is on by default.
+
+The header of `rules.yaml` documents the full format.
+
+```
+uv run pif highlight rules --dataset trial2-openalex30 --rules v1 --pdfs
+```
+
+This writes `highlights/trial2-openalex30/rules-v1/`:
+
+- `hits.csv`: every hit with its page and sentence.
+- `per_rule.csv`: hit counts per rule. Rules that found nothing are listed on screen.
+- `pdfs/`: each paper with its rule hits highlighted. Each annotation names its rule. These PDFs
+  are gitignored.
+
+The run takes a few seconds, so write rules in a loop: edit, rerun, look. The comparison stores
+a fingerprint of the rule set it was made with, but unlike the five experiment factors a rule
+set isn't frozen once used. To keep a version as it is, copy it to `v2` before changing it.
+
+### 2. The agent's highlights
+
+Prompt `highlight-v1` is prompt `v1` plus one extra instruction: as well as classifying the
+paper, quote each passage the classification rests on, exactly as written, with its label. The
+`schema.json` in the prompt's folder adds the `highlights` field to the answer, and each
+judgement stores it. The agent is an ordinary experiment:
+
+```
+uv run pif run --dataset trial2-openalex30 --criteria v3 --prompt highlight-v1 --input fulltext-file --reviewer claude-code-sonnet5 --repeats 3
+```
+
+Its categories appear in the dashboard like any other experiment's, so you can also check
+whether asking for highlights changes the classification compared with `prompt-v1`. Repeat runs
+measure how consistent the agent is with itself, which is the ceiling the rules can be expected
+to reach.
+
+### 3. The comparison
+
+```
+uv run pif highlight compare --rules v1 --dataset trial2-openalex30 --criteria v3 --prompt highlight-v1 --input fulltext-file --reviewer claude-code-sonnet5 --pdfs
+```
+
+The comparison works as follows:
+
+- **Finding the quotes.** Each agent quote is looked for in the text, first exactly, then
+  ignoring punctuation and spacing, then as pieces either side of a "...". Quotes that can't be
+  found are listed rather than guessed at.
+- **Unit of comparison.** Agreement is measured on sentences: a method marks a sentence if any
+  of its highlights overlaps it. Rule hits are a few words and agent highlights about a
+  sentence, so comparing characters would mostly measure that difference in length.
+- **Scores.** With the agent as the reference, the scores are precision (rule-marked sentences
+  the agent also marked), recall (agent sentences the rules also marked), F1, Jaccard and
+  Cohen's kappa. They are pooled over papers, for any label and for each label, per agent run.
+
+The report goes to `highlights/<dataset>/compare/rules-<id>__vs__<experiment>/`:
+
+| File | What it holds |
+|---|---|
+| `summary.md` | The headline table, also printed on screen. |
+| `overall.csv`, `per_paper.csv` | Scores per run and per label, and per paper. |
+| `per_rule.csv` | For each rule, how often the agent marked its hits' sentences, with the same label and with any label. Use it to tighten or drop rules. |
+| `missed_by_rules.csv` | Agent highlights that no rule with the same label touched. Use it as a source of new rules. |
+| `rules_only.csv` | Rule hits the agent didn't mark, from the first run. |
+| `label_confusion.csv` | Rule label against agent label where both marked a sentence. |
+| `agent_consistency.csv` | Each pair of agent runs scored against each other. |
+| `unlocated_quotes.csv` | Agent quotes that couldn't be found in the text. |
+| `pdfs/` | Rule hits highlighted in yellow and the first run's agent highlights underlined in red (with `--overlay`, the second agent's in green). Click a mark to see its label and rule. Each annotation's author (`rules v1`, `agent claude-code-sonnet5 run-01`) lets a PDF viewer filter by source. |
+
+Pass `--runs` to compare against particular runs, `--pdf-run` to choose the run drawn in the
+PDFs, and `--scratch` to read a `--limit` trial from `experiments/_scratch/`.
+
+### 4. A second agent: every mention of software and data
+
+Prompt `highlight-mentions-v1` classifies the paper the same way but asks the agent to
+highlight every sentence that mentions software or data, not only the evidence, using the same
+five labels. Run it like `highlight-v1`, then add it to a comparison with `--overlay`:
+
+```
+uv run pif run --dataset trial2-openalex30 --criteria v3 --prompt highlight-mentions-v1 --input fulltext-file --reviewer claude-code-sonnet5
+uv run pif highlight compare --rules v2 --dataset trial2-openalex30 --criteria v3 --prompt highlight-v1 --input fulltext-file --reviewer claude-code-sonnet5 --overlay highlight-mentions-v1 --pdfs
+```
+
+The overlay is the experiment with the same factors and that prompt, its first run unless you
+pass `--overlay-run`. The report folder name ends in `__plus__prompt-highlight-mentions-v1`
+and gains:
+
+| File | What it holds |
+|---|---|
+| `overlay.csv` | The rules scored against the mentions agent, and the mentions agent scored against the evidence agent. The recall of the second comparison is the share of evidence sentences that are also mentions. |
+| `overlay_missed_by_rules.csv` | Mentions that no rule with the same label touched. |
+| `overlay_unlocated_quotes.csv` | Mention quotes that couldn't be found in the text. |
+| `per_rule.csv` | Two extra columns: how often each rule's hits fall in a sentence the mentions agent marked. |
+| `pdfs/` | A third layer: the mentions agent's highlights in green. |
+
+### 5. One agent run's highlights on the PDFs
+
+To look at a single run without rules, `highlight pdfs` draws its highlights coloured by kind:
+software labels in blue and data labels in orange. Each annotation's note gives the exact label.
+
+```
+uv run pif run --dataset trial2-openalex30 --criteria v3 --prompt highlight-mentions-v1 --input fulltext --reviewer gemma4-12b-nothink
+uv run pif highlight pdfs --dataset trial2-openalex30 --criteria v3 --prompt highlight-mentions-v1 --input fulltext --reviewer gemma4-12b-nothink
+```
+
+This writes `highlights/<dataset>/agent/<experiment>__<run>/`, containing `pdfs/`,
+`unlocated_quotes.csv` and `meta.json`, which holds counts by label. Use `--run` to pick a run
+other than the first.
 
 ## Results dashboard
 

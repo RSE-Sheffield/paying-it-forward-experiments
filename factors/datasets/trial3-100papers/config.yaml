@@ -1,0 +1,42 @@
+# Settings for scripts/collect_pdfs.py. API keys themselves live in .secrets in the repo
+# root; this file only names them, so it is safe to commit.
+
+# Where to look for each paper's PDF, tried in this order until one works:
+#   openalex   OpenAlex's own copy (content.openalex.org): $0.01 per PDF, key OPENALEX_API_KEY
+#   publisher  the publisher's TDM API, for the publishers switched on below
+#   oa_url     the free open-access link: often an accepted manuscript, not the version of record
+routes: [openalex, publisher]
+
+# The five publishers whose subscription ("closed") papers are in the candidate pool.
+#   try: true    try this publisher's API, and use its closed candidates
+#   try: false   skip its closed candidates altogether, so each cell moves on to its next
+#                closed candidate from a publisher that is on. Its open papers are still used,
+#                through OpenAlex.
+#   keys         the .secrets entries its API needs
+publishers:
+  Elsevier:
+    try: false
+    keys: [ELSEVIER_API_KEY] # optional, off campus: ELSEVIER_INSTTOKEN (institutional token)
+  Springer Nature:
+    try: false
+    keys: [SPRINGER_NATURE_API_KEY] # Have requested the UoS api key
+  Wiley:
+    try: true
+    keys: [WILEY_TDM_TOKEN]
+  Taylor & Francis (Informa):
+    try: false # Have requested access
+    keys: [TANDF_API_KEY]
+  IEEE:
+    try: false # Have requested access
+    keys: [IEEE_API_KEY]
+
+# Journals never to pull from, open or closed: OpenAlex source IDs (S...) or ISSN-L,
+# as in the journal_id and issn_l columns of source/candidates.csv.
+exclude_journals: []
+
+# If a cell cannot get its closed paper(s), fill the slot with the cell's next open
+# candidate instead (and the other way round, if it runs out of open ones), so every cell
+# still gets 2 or 3 papers. Closed candidates are always tried first; a backfilled paper is
+# marked in papers.csv's filled_for column. On a rerun after a publisher API starts working,
+# the closed paper takes its slot back, and the backfilled open PDF stays on disk unused.
+backfill: true

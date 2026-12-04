@@ -16,6 +16,8 @@ dependencies = [
     "streamlit>=1.40",
     "plotly>=5.24",
     "matplotlib>=3.9",
+    "pymupdf>=1.24",
+    "notebook",
 ]
 
 [project.scripts]

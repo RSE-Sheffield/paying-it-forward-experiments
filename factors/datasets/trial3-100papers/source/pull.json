@@ -1,0 +1,36 @@
+{
+ "built": "2026-12-03",
+ "command": "python3 factors/datasets/trial3-100papers/scripts/build_candidates.py factors/datasets/trial3-100papers/source --per-group 10 --sample 200 --seed 20261203",
+ "base_filter": "type:article,primary_location.source.is_core:true,language:en,has_doi:true",
+ "group_filters": {
+  "open": "is_oa:true",
+  "closed": "is_oa:false,primary_location.source.publisher_lineage:P4310320990|P4310319965|P4310320595|P4310320449|P4310319808"
+ },
+ "closed_publishers": {
+  "P4310320990": "Elsevier",
+  "P4310319965": "Springer Nature",
+  "P4310320595": "Wiley",
+  "P4310320449": "Taylor & Francis (Informa)",
+  "P4310319808": "IEEE"
+ },
+ "domains": {
+  "1": "Life Sciences",
+  "2": "Social Sciences",
+  "3": "Physical Sciences",
+  "4": "Health Sciences"
+ },
+ "years": [
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "rows": 800,
+ "shortfalls": []
+}

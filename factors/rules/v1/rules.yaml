@@ -1,0 +1,263 @@
+description: >
+  Starter rule set: keyword phrases and regexes for each evidence label, written against
+  criteria v3 before looking at any agent highlights. Deliberately broad, so that the
+  comparison (per_rule.csv, missed_by_rules.csv) shows which rules to tighten, drop or add.
+  Copy to factors/rules/v2/ to revise.
+options:
+  ignore_case: true
+  skip_references: true
+
+# Matching is on normalised text: straight quotes, "-" for every dash, single spaces for all
+# whitespace (so use ' ' or \s, not \n). Phrases match at word boundaries, a space or hyphen
+# between words matches either, and a trailing * matches any word ending.
+# `unless` drops a hit when its sentence matches that regex.
+
+rules:
+  # ------------------------------------------------------------------ software generated (S1)
+  - id: sw-gen-code-availability
+    label: software-generated
+    phrases: ["code availability", "software availability", "code is available", "codes are available",
+              "code are available", "code is freely available", "code is publicly available",
+              "code is openly available", "source code is available", "scripts are available",
+              "code used in this study is available", "code used for", "code to reproduce",
+              "code and data are available", "data and code are available", "code can be found",
+              "code can be accessed", "code can be downloaded", "code is provided", "code are provided",
+              "code has been made available", "code was made available", "code have been deposited",
+              "code has been deposited", "code was deposited", "available on GitHub", "hosted on GitHub"]
+  - id: sw-gen-code-host-url
+    label: software-generated
+    regex: '\b(?:github\.com|gitlab\.com|bitbucket\.org|sourceforge\.net|codeocean\.com|github\.io)/?[\w./-]*'
+  - id: sw-gen-we-developed-software
+    label: software-generated
+    regex: '\bwe (?:have )?(?:developed|implemented|wrote|written|built|created|designed|introduced?|present|release[d]?|coded|programmed|extended)\b[^.;]{0,80}?\b(?:software|tools?|toolbox|toolkit|package|pipeline|code|algorithms?|librar(?:y|ies)|framework|web ?server|web ?app(?:lication)?|application|app|plug-?in|platform|program(?:me)?s?|scripts?|solver|simulator|emulator|interface|GUI)\b'
+  - id: sw-gen-passive-developed
+    label: software-generated
+    regex: '\b(?:software|tool|toolbox|package|pipeline|code|algorithm|library|framework|program|scripts?|solver|simulator|model) (?:was|were|has been|have been) (?:developed|implemented|written|created|built|coded|programmed|designed) (?:by us|in[- ]house|for this (?:study|work|project|paper)|specifically|as part of this)'
+  - id: sw-gen-custom-code
+    label: software-generated
+    phrases: ["custom code", "custom script*", "custom software", "custom-written", "custom-made software",
+              "custom-built software", "custom program*", "custom pipeline", "custom MATLAB", "custom Python",
+              "custom R script*", "in-house code", "in-house software", "in-house script*", "in-house pipeline",
+              "in-house tool", "in-house program*", "bespoke software", "bespoke code", "bespoke script*",
+              "home-made software", "self-written", "purpose-built software", "purpose-written"]
+  - id: sw-gen-implemented-in-language
+    label: software-generated
+    regex: '\b(?:implemented|written|coded|programmed|developed) (?:in|using|with) (?:the )?(?:Python|R|MATLAB|Matlab|C\+\+|C#|C|Julia|Java|JavaScript|Fortran|Rust|Go|Stan|Mathematica|Perl|Scala|Haskell|CUDA)\b'
+  - id: sw-gen-open-source-release
+    label: software-generated
+    regex: '\b(?:released|available|distributed|licensed) under (?:an? |the )?(?:open[- ]source |permissive )?(?:MIT|GPL|GNU|BSD|Apache|LGPL|MPL|Creative Commons|CC[- ]BY)\b'
+  - id: sw-gen-package-registry
+    label: software-generated
+    regex: '\b(?:available (?:on|from|via|through) (?:CRAN|PyPI|Bioconductor|conda-forge|Bioconda|npm|the Python Package Index|Docker ?Hub)|pip install|conda install|install\.packages\(|devtools::install_github|BiocManager::install)'
+  - id: sw-gen-our-tool
+    label: software-generated
+    regex: '\b(?:our|this|the proposed|the present|the new|a new|a novel|an open[- ]source) (?:software|tool|toolbox|toolkit|package|pipeline|algorithm|library|framework|web ?server|application|app|plug-?in|platform|simulator|solver)\b'
+    unless: '\b(?:we used|was used|were used|using)\b'
+  - id: sw-gen-model-implementation
+    label: software-generated
+    phrases: ["model implementation", "implementation of the model", "simulation code", "numerical code",
+              "computational model was developed", "we developed a model", "we developed a computational",
+              "we developed a numerical", "we developed a simulation", "agent-based model", "our implementation",
+              "reference implementation", "we extended the code", "we modified the code", "modified version of the code"]
+  - id: sw-gen-trained-model
+    label: software-generated
+    regex: '\bwe (?:trained|fine-?tuned|developed|built) (?:a|an|the|our|several|two|three)? ?[^.;]{0,40}?\b(?:neural network|deep learning model|machine learning model|classifier|CNN|transformer|language model|random forest|model)s?\b'
+
+  # ------------------------------------------------------------------ software used (S2)
+  - id: sw-used-performed-using-software
+    label: software-used
+    regex: '\b(?:analy[sz]ed|analy[sz]es were|performed|processed|calculated|computed|fitted|fit|estimated|conducted|carried out|run|generated|simulated|modelled|modeled|plotted|visuali[sz]ed|segmented|aligned|mapped|assembled|annotated|quantified|measured)\b[^.;]{0,50}?\b(?:using|with|in|via|by) (?:the )?[^.;]{0,50}?\b(?:software|package|toolbox|toolkit|program|programme|library|pipeline|platform|suite|tool)\b'
+    unless: '\b(?:Excel|SPSS|Stata|STATA|GraphPad|Prism|Minitab|SAS)\b'
+  - id: sw-used-r
+    label: software-used
+    regex: '\bR (?:software|package|packages|version|v\d|statistical|environment|programming|language|Core Team|Foundation|Studio|\(version|\(v\d|\(R Core|\d\.\d)|\bRStudio\b|\bCRAN\b|\bBioconductor\b'
+    case_sensitive: true
+  - id: sw-used-python
+    label: software-used
+    regex: '\bPython (?:\d|version|v\d|package|packages|library|libraries|script|scripts|module|programming|language|\()'
+  - id: sw-used-matlab
+    label: software-used
+    regex: '\bMATLAB\b|\bMatlab\b|\bSimulink\b|\bMathematica\b|\bMaple\b(?= ?\d| software)'
+    case_sensitive: true
+  - id: sw-used-version-number
+    label: software-used
+    regex: '\b(?:version|v\.|ver\.) ?\d+(?:\.\d+){1,3}\b'
+    case_sensitive: true
+  - id: sw-used-package-toolbox
+    label: software-used
+    regex: '\b(?:the [\w.+-]+ (?:package|toolbox|toolkit|library|module|plug-?in)|(?:package|toolbox|toolkit|library) \(?[\w.+-]+\)?(?: version| v\d|,? \())'
+  - id: sw-used-bioinformatics
+    label: software-used
+    regex: '\b(?:BLAST(?:[npx]|\+)?|Bowtie2?|BWA|STAR aligner|HISAT2|TopHat2?|Cufflinks|samtools|SAMtools|bcftools|GATK|Picard|Trimmomatic|FastQC|MultiQC|cutadapt|featureCounts|HTSeq|Salmon|kallisto|DESeq2|edgeR|limma|Seurat|Scanpy|scanpy|Cell ?Ranger|PLINK|GCTA|LDSC|METAL|BEAST2?|MrBayes|RAxML|IQ-TREE|PhyML|MEGA ?X|MEGA\d|MAFFT|MUSCLE|Clustal[WXO]?|HMMER|InterProScan|Prokka|SPAdes|QIIME ?2?|mothur|DADA2|phyloseq|vegan|MaxQuant|Proteome Discoverer|Skyline|PyMOL|Chimera|ChimeraX|Coot|PHENIX|Phenix|CCP4|RELION|cryoSPARC|AlphaFold|Rosetta|MODELLER|AutoDock|GROMACS|AMBER|CHARMM|NAMD|LAMMPS|VMD)\b'
+    case_sensitive: true
+  - id: sw-used-imaging-neuro
+    label: software-used
+    regex: '\b(?:SPM ?\d{0,2}|FSL|FreeSurfer|AFNI|ANTs|fMRIPrep|MRtrix3?|DSI Studio|CONN toolbox|EEGLAB|FieldTrip|MNE(?:-Python)?|Brainstorm|PsychoPy|Psychtoolbox|E-Prime|Presentation software|ImageJ|Fiji|FIJI|CellProfiler|Imaris|ilastik|QuPath|NIS-Elements|ZEN software|MetaMorph|Volocity|IMOD|napari)\b'
+    case_sensitive: true
+  - id: sw-used-physics-engineering
+    label: software-used
+    regex: '\b(?:Gaussian ?\d{2}|ORCA|VASP|Quantum ESPRESSO|CASTEP|CP2K|SIESTA|ABINIT|WIEN2k|LAMMPS|COMSOL|ANSYS|Abaqus|ABAQUS|OpenFOAM|Fluent|FLUENT|STAR-CCM\+|LS-DYNA|GEANT4|Geant4|ROOT|MCNP|FLUKA|SExtractor|Source Extractor|IRAF|CASA|astropy|Astropy|emcee|HEALPix|CAMB|GADGET|RAMSES|AREPO|SALT2|SNANA|Cloudy|CLOUDY|XSPEC|DS9)\b'
+    case_sensitive: true
+  - id: sw-used-ml-scientific-python
+    label: software-used
+    regex: '\b(?:scikit-learn|sklearn|TensorFlow|PyTorch|Keras|JAX|XGBoost|LightGBM|NumPy|SciPy|pandas|statsmodels|NetworkX|igraph|spaCy|NLTK|Gensim|Hugging ?Face|OpenCV|Stan|PyMC3?|JAGS|WinBUGS|OpenBUGS|NIMBLE|INLA|lme4|nlme|glmmTMB|brms|lavaan|mgcv|survival package|metafor|meta package|MICE|mice package|Mplus|MLwiN|HLM|AMOS|LISREL|OpenMx)\b'
+    case_sensitive: true
+  - id: sw-used-gis-social
+    label: software-used
+    regex: '\b(?:ArcGIS|ArcMap|QGIS|GRASS GIS|Google Earth Engine|ENVI|ERDAS|NVivo|ATLAS\.ti|Atlas\.ti|MAXQDA|MaxQDA|Dedoose|QSR|Gephi|Cytoscape|UCINET|Pajek|NetLogo|AnyLogic|Vensim|GAMS|AMPL|Gurobi|CPLEX|LINGO|EViews|Dynare|GAUSS|OxMetrics|RATS|TreeAge|DisMod|Spectrum model|Epi ?Info|G\*Power)\b'
+    case_sensitive: true
+  - id: sw-used-open-source-mention
+    label: software-used
+    phrases: ["open-source software", "open source software", "freely available software", "publicly available software",
+              "open-source package", "open-source tool*", "open-source library", "existing software", "available software",
+              "standard software", "software package*", "software suite", "software tool*", "software library",
+              "computer program*", "computer software", "statistical package", "analysis software", "analysis pipeline",
+              "processing pipeline", "simulation software", "modelling software", "modeling software"]
+    unless: '\b(?:Excel|SPSS|Stata|STATA|GraphPad|Prism|Minitab|SAS)\b'
+  - id: sw-used-cite-software
+    label: software-used
+    regex: '\b(?:developed by|implemented by|provided by|from) [A-Z][\w-]+ et al\.?[^.;]{0,30}?\b(?:software|code|package|tool|algorithm|pipeline)\b'
+  - id: sw-used-algorithm-name
+    label: software-used
+    regex: '\b(?:Markov chain Monte Carlo|MCMC sampler|Monte Carlo simulation|finite element|finite[- ]difference|finite[- ]volume|molecular dynamics|density functional theory|DFT calculations?|N-body simulations?|hydrodynamic(?:al)? simulations?|machine learning|deep learning|neural network|random forest|support vector machine|natural language processing|topic model(?:l?ing)?|latent Dirichlet allocation|BERT|GPT-?\d?|large language model)s?\b'
+
+  # ------------------------------------------------------------------ software only as a utility (S3)
+  - id: sw-util-office
+    label: software-utility
+    regex: '\bExcel\b|\bPowerPoint\b|\b(?:Microsoft|MS) (?:Word|Office|Access|Teams|Forms)\b|\bGoogle (?:Forms?|Sheets|Docs|Drive|Meet)\b|\bZoom\b|\bSkype\b'
+    case_sensitive: true
+  - id: sw-util-stats-packages
+    label: software-utility
+    regex: '\b(?:IBM )?SPSS(?: Statistics)?\b|\bStata(?:/[A-Z]{2})?\b|\bSTATA\b|\bSAS(?: software| version| \d| Institute| Enterprise)\b|\bGraphPad(?: Prism)?\b|\bPrism ?\d\b|\bMinitab\b|\bJMP\b|\bjamovi\b|\bJamovi\b|\bJASP\b|\bStatistica\b|\bSigmaPlot\b|\bSigmaStat\b|\bOrigin(?:Pro|Lab)\b|\bOrigin \d|\bMedCalc\b|\bEpiData\b'
+    case_sensitive: true
+  - id: sw-util-survey-platforms
+    label: software-utility
+    regex: '\b(?:Qualtrics|SurveyMonkey|Survey Monkey|REDCap|Online Surveys|JISC Online Surveys|LimeSurvey|Typeform|Gorilla|Prolific|Amazon Mechanical Turk|MTurk|Microsoft Forms|Smart Survey|SmartSurvey)\b'
+    case_sensitive: true
+  - id: sw-util-plotting-reference
+    label: software-utility
+    regex: '\b(?:matplotlib|Matplotlib|ggplot2?|seaborn|Seaborn|Tableau|Power ?BI|Inkscape|Adobe (?:Illustrator|Photoshop)|BioRender|CorelDRAW|EndNote|Mendeley|Zotero|Covidence|Rayyan|DistillerSR|EPPI-Reviewer|Databricks|Otter\.ai|Dragon NaturallySpeaking)\b'
+    case_sensitive: true
+
+  # ------------------------------------------------------------------ data generated (D1)
+  - id: data-gen-availability
+    label: data-generated
+    phrases: ["data availability", "data access statement", "data accessibility", "availability of data",
+              "data are available", "data is available", "data are openly available", "data are publicly available",
+              "data are freely available", "data that support the findings", "data supporting this", "data supporting the",
+              "data underlying this", "data underlying the", "data generated during", "data generated in this",
+              "data collected in this", "data collected for this", "data produced in", "dataset generated", "datasets generated",
+              "data have been deposited", "data has been deposited", "data were deposited", "data was deposited",
+              "deposited in", "deposited at", "deposited with", "data are archived", "data have been archived",
+              "source data are provided", "source data file", "research data supporting", "underlying research data"]
+  - id: data-gen-on-request
+    label: data-generated
+    regex: '\b(?:available|provided|obtained|accessed|shared)[^.;]{0,40}?\b(?:up)?on (?:reasonable |justified |written )?request\b|\bfrom the (?:corresponding )?authors? (?:up)?on (?:reasonable )?request\b'
+  - id: data-gen-repository
+    label: data-generated
+    regex: '\b(?:Zenodo|zenodo|Dryad|figshare|Figshare|FigShare|OSF|Open Science Framework|Mendeley Data|Harvard Dataverse|Dataverse|UK Data Service|UK Data Archive|ReShare|PANGAEA|NERC EDS|CEDA|BODC|EIDC|PhysioNet|OpenNeuro|NeuroVault|Data Dryad|DRYAD|ORDA|White Rose Research Online|Research Data Leeds|Edinburgh DataShare)\b|\b10\.5281/zenodo|\b10\.5061/dryad|\bdoi\.org/10\.6084|\bosf\.io/'
+    case_sensitive: true
+    skip_references: false
+  - id: data-gen-sequence-archives
+    label: data-generated
+    regex: '\b(?:accession (?:number|code|no\.?|ID)s?|BioProject|BioSample|Gene Expression Omnibus|GEO (?:accession|database|under|series)|GSE\d{3,}|ArrayExpress|E-MTAB-\d+|Sequence Read Archive|SRA (?:accession|under|database)|SR[APRX]\d{5,}|PRJ(?:NA|EB|DB)\d+|European Nucleotide Archive|ENA (?:accession|under)|PRIDE (?:partner|repository|database)|PXD\d{5,}|ProteomeXchange|Protein Data Bank|PDB (?:ID|code|accession|entry|entries)|EMDB|EMD-\d+|MetaboLights|GenBank accession|dbGaP)\b'
+    case_sensitive: true
+  - id: data-gen-we-collected
+    label: data-generated
+    regex: '\bwe (?:have )?(?:collected|recorded|measured|surveyed|interviewed|acquired|sampled|gathered|generated|compiled|created|constructed|assembled|curated|digiti[sz]ed|transcribed|sequenced|genotyped|imaged|scanned|photographed|observed|monitored|tracked|obtained new|conducted|performed|carried out|ran|undertook|administered|distributed|recruited|tested|annotated|coded|labell?ed|simulated)\b'
+    unless: '\bwe (?:will|plan|intend|propose)\b'
+  - id: data-gen-passive-collection
+    label: data-generated
+    regex: '\b(?:data|samples?|specimens?|measurements?|observations?|recordings?|images?|scans?|interviews?|questionnaires?|surveys?|responses|transcripts?|field ?notes|spectra|sequences?|readings) (?:were|was|have been|had been) (?:collected|recorded|measured|acquired|gathered|generated|obtained|taken|made|conducted|carried out|administered|distributed|completed|transcribed|sequenced|imaged|captured|logged|sampled)\b'
+    unless: '\b(?:will be|to be|would be)\b|\bfrom (?:the )?(?:UK Biobank|[A-Z]{2,}(?: database| registry)?)\b'
+  - id: data-gen-human-participants
+    label: data-generated
+    phrases: ["participants were recruited", "participants were interviewed", "participants were asked",
+              "participants completed", "were recruited from", "were recruited through", "were recruited via",
+              "semi-structured interview*", "in-depth interview*", "qualitative interview*", "focus group*",
+              "interviews were conducted", "interviews were audio-recorded", "audio-recorded", "audio recorded",
+              "transcribed verbatim", "thematic analysis", "questionnaire was administered", "questionnaire was distributed",
+              "survey was conducted", "survey was administered", "survey was distributed", "online survey",
+              "cross-sectional survey", "we surveyed", "ethnographic", "participant observation", "fieldwork",
+              "field work", "field survey*", "field campaign", "field site*", "field measurement*", "field trial*",
+              "randomised controlled trial", "randomized controlled trial", "trial participants", "were randomised",
+              "were randomized", "were enrolled", "enrolled in the study", "cohort was recruited", "baseline assessment*"]
+    unless: '\b(?:will|planned|we propose)\b'
+  - id: data-gen-ethics
+    label: data-generated
+    phrases: ["ethical approval", "ethics approval", "ethics committee", "research ethics", "institutional review board",
+              "IRB approval", "informed consent", "written consent", "verbal consent", "consent was obtained",
+              "Declaration of Helsinki", "animal procedures", "Home Office licence", "Home Office license",
+              "Animals (Scientific Procedures) Act", "ARRIVE guidelines", "animal welfare"]
+  - id: data-gen-experiments-measurements
+    label: data-generated
+    regex: '\b(?:experiments|measurements|observations|simulations|runs|assays|tests|trials) (?:were|was) (?:performed|carried out|conducted|undertaken|run|made|done|repeated)\b|\bwe (?:performed|carried out|conducted|ran|undertook) (?:a |an |the |\w+ )?(?:experiments?|measurements?|simulations?|observations?|assays?|survey|interviews?|trial|field ?work)\b'
+    unless: '\b(?:will|previous(?:ly)?|earlier|prior) '
+  - id: data-gen-new-dataset
+    label: data-generated
+    regex: '\b(?:a |an |the )?(?:new|novel|unique|original|first|large|comprehensive|curated|annotated|labell?ed|benchmark|open) (?:dataset|data ?set|database|corpus|catalogue|catalog|atlas|data ?base|data collection|archive|cohort|panel|sample of \d+)\b|\bwe (?:present|introduce|release|provide|publish|make available|construct(?:ed)?|compile[d]?|assemble[d]?|create[d]?|build|built)\b[^.;]{0,40}?\b(?:dataset|data ?set|database|corpus|catalogue|catalog|atlas|data)\b'
+  - id: data-gen-supplementary-data
+    label: data-generated
+    regex: '\b(?:Supplementary|Supporting|Additional|Source) (?:Data|Dataset|Data ?Set|Data File|Information|Table|Material)s?\b'
+    case_sensitive: true
+  - id: data-gen-sequencing-imaging
+    label: data-generated
+    phrases: ["RNA-seq", "RNA sequencing", "whole-genome sequencing", "whole genome sequencing", "whole-exome sequencing",
+              "exome sequencing", "single-cell RNA", "16S rRNA", "amplicon sequencing", "Illumina", "Nanopore",
+              "PacBio", "mass spectrometry", "flow cytometry", "confocal microscopy", "electron microscopy",
+              "MRI scan*", "PET scan*", "PET imaging", "fMRI", "EEG recording*", "X-ray diffraction", "spectroscopy",
+              "were genotyped", "were sequenced", "were imaged", "were scanned"]
+    unless: '\b(?:previously|publicly available|downloaded|obtained from|retrieved from)\b'
+  - id: data-gen-model-outputs
+    label: data-generated
+    phrases: ["simulation output*", "model output*", "simulated data", "synthetic data", "synthetic dataset",
+              "we simulated", "simulations were run", "model runs", "ensemble of simulations", "model weights",
+              "trained weights", "pre-trained weights"]
+
+  # ------------------------------------------------------------------ data used (D2)
+  - id: data-used-obtained-from
+    label: data-used
+    regex: '\b(?:data|dataset|datasets|data ?sets|records|statistics|figures|estimates|values|information|images|sequences|genomes|catalogue|catalog|observations|measurements) (?:were|was|have been|had been) (?:obtained|downloaded|retrieved|extracted|sourced|accessed|taken|drawn|derived|acquired|collated|requested|supplied|provided) (?:from|via|through|by|using)\b'
+  - id: data-used-publicly-available
+    label: data-used
+    regex: '\b(?:publicly|freely|openly) (?:available|accessible|released|archived) (?:data|dataset|datasets|data ?sets|database|databases|records|sources?|catalogues?|catalogs?|surveys?|images|sequences|genomes|repositor(?:y|ies)|data ?bases?)\b|\b(?:open|public) (?:data|dataset|datasets|database|data ?sets)\b'
+  - id: data-used-secondary
+    label: data-used
+    phrases: ["secondary data", "secondary analysis", "secondary analyses", "re-analysis", "reanalysis", "re-analysed",
+              "reanalysed", "re-analyzed", "reanalyzed", "existing data", "existing dataset*", "existing database*",
+              "previously published data", "previously published dataset*", "previously collected", "previously reported data",
+              "previously described cohort", "previously described data", "historical data", "archival data", "archived data",
+              "administrative data", "routinely collected", "routine data", "registry data", "register data", "linked data",
+              "electronic health record*", "electronic medical record*", "health records", "medical records",
+              "claims data", "census data", "survey data from", "data from the", "data from a", "data of the", "data provided by",
+              "data were provided", "data supplied by", "data were made available by", "under licence from", "under license from",
+              "with permission from", "data sharing agreement", "data access agreement", "access to the data"]
+  - id: data-used-downloaded
+    label: data-used
+    phrases: ["downloaded from", "retrieved from", "obtained from the", "extracted from the", "accessed via", "accessed through",
+              "accessed from", "sourced from", "available from the", "taken from the", "collated from", "compiled from",
+              "derived from the", "using data from", "used data from", "based on data from"]
+    # page footers ("Downloaded from https://academic.oup.com/... by guest") aren't evidence
+    unless: '\bDownloaded from (?:https?://|www\.|\S+\.(?:com|org|net))|\bby guest on\b|\b(?:samples?|tissue|blood|cells?|mice|rats|patients) (?:were )?(?:obtained|taken|derived|drawn)\b'
+  - id: data-used-named-sources-health-social
+    label: data-used
+    regex: '\b(?:UK Biobank|Biobank|NHANES|CPRD|Clinical Practice Research Datalink|Hospital Episode Statistics|HES data|SAIL Databank|QResearch|THIN database|OpenSAFELY|NHS Digital|NHS England data|Public Health England|UKHSA|Office for National Statistics|ONS|Census|Understanding Society|UKHLS|British Household Panel Survey|BHPS|Millennium Cohort Study|ALSPAC|Avon Longitudinal|Whitehall II|English Longitudinal Study of Ageing|ELSA|Health Survey for England|Labour Force Survey|Annual Population Survey|Next Steps|Growing Up in|National Child Development Study|1970 British Cohort|Demographic and Health Surveys?|DHS|Global Burden of Disease|GBD|World Bank|World Development Indicators|Eurostat|OECD|IMF|WHO|UNICEF|UNHCR|ILO|FAOSTAT|Our World in Data|European Social Survey|World Values Survey|Afrobarometer|PISA|TIMSS|National Pupil Database|HESA|UCAS|Companies House|Land Registry|Police\.uk|Twitter API|Reddit|Web of Science|Scopus|PubMed|MEDLINE|Embase|EMBASE|PsycINFO|CINAHL|Cochrane Library|CENTRAL|OpenAlex|Dimensions|Crossref|Google Scholar)\b'
+    case_sensitive: true
+  - id: data-used-named-sources-science
+    label: data-used
+    regex: '\b(?:TCGA|The Cancer Genome Atlas|GTEx|1000 Genomes|gnomAD|ExAC|ENCODE|Roadmap Epigenomics|GWAS Catalog|UniProt|Ensembl|RefSeq|NCBI|GenBank|KEGG|Gene Ontology|Reactome|STRING database|PDB entry|ChEMBL|PubChem|DrugBank|ClinVar|COSMIC|Human Protein Atlas|Allen Brain Atlas|Human Connectome Project|ADNI|ABIDE|OASIS|ERA5|ERA-Interim|CMIP\d|CORDEX|HadCRUT|HadUK|Met Office|MIDAS|CRU TS|NOAA|NASA|MODIS|Landsat|Sentinel-\d|Copernicus|GBIF|IUCN|WorldClim|OpenStreetMap|Gaia(?: DR\d)?|SDSS|Sloan Digital Sky Survey|Pan-STARRS|2MASS|WISE|Planck|DES|Dark Energy Survey|LSST|HST|Hubble|Chandra|XMM-Newton|Kepler|TESS|LIGO|ImageNet|MNIST|CIFAR-?\d*|COCO|Kaggle|UCI Machine Learning Repository|Materials Project|ICSD|Cambridge Structural Database|CSD)\b'
+    case_sensitive: true
+  - id: data-used-literature-as-data
+    label: data-used
+    phrases: ["systematic review", "systematic literature review", "meta-analysis", "meta-analyses", "scoping review",
+              "literature search", "search strategy", "databases were searched", "we searched", "studies were included",
+              "data extraction", "data were extracted", "extracted data", "eligible studies", "PRISMA"]
+  - id: data-used-cohort-study-design
+    label: data-used
+    phrases: ["retrospective cohort", "retrospective study", "retrospective analysis", "retrospectively", "population-based cohort",
+              "prospective cohort", "cohort study", "case-control study", "cross-sectional study", "longitudinal study",
+              "panel data", "national survey", "nationally representative", "sample of", "training data", "training set",
+              "test set", "benchmark dataset", "validation dataset", "held-out"]
+  - id: data-used-data-from-named
+    label: data-used
+    regex: '\b(?:data|dataset|observations|records|measurements|sample) (?:from|of) (?:the )?[^.;]{0,60}?\b(?:survey|study|cohort|database|registry|register|archive|census|catalogue|catalog|repository|consortium|trial|project|programme|program|network|mission|telescope|satellite|reanalysis)\b'
