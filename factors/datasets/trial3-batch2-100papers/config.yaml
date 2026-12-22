@@ -1,0 +1,84 @@
+# Trial 3, batch 2: settings for trial3-100papers/scripts/collect_pdfs.py, run on the trial 3
+# candidate pool (trial3-100papers/source/candidates.csv). The same as batch 1's config, except
+# for exclude_papers and checkerboard below.
+#
+# Settings for scripts/collect_pdfs.py. API keys themselves live in .secrets in the repo
+# root; this file only names them, so it is safe to commit.
+
+# Where to look for each paper's PDF, tried in this order until one works:
+#   openalex   OpenAlex's own copy (content.openalex.org): $0.01 per PDF, key OPENALEX_API_KEY
+#   publisher  the publisher's TDM API, for the publishers switched on below
+#   oa_url     the free open-access link: often an accepted manuscript, not the version of record
+routes: [openalex, publisher]
+
+# The five publishers whose subscription ("closed") papers are in the candidate pool.
+#   closed: true    use this publisher's closed candidates, fetched through its API
+#   closed: false   skip its closed candidates altogether, so each cell moves on to its next
+#                   closed candidate from a publisher that is on
+#   open: true      also try this publisher's API for its open-access candidates, when the
+#                   routes before `publisher` (e.g. OpenAlex) have no PDF
+#   open: false     its open candidates come only from the other routes (they are still used)
+#   keys            the .secrets entries its API needs
+# Tested 2026-12-11 on the university network:
+#   Elsevier  open: gold and hybrid work, bronze and green refused; closed: all refused
+#   Wiley     open and closed: all work
+#   IEEE      key valid for metadata; open full text comes as JSON text, not PDF (no fetcher
+#             written); closed: refused
+publishers:
+  Elsevier:
+    closed: false
+    open: true
+    keys: [ELSEVIER_API_KEY] # optional, off campus: ELSEVIER_INSTTOKEN (institutional token)
+  Springer Nature:
+    closed: false
+    open: false
+    keys: [SPRINGER_NATURE_API_KEY] # Have requested the UoS api key
+  Wiley:
+    closed: true
+    open: true
+    keys: [WILEY_TDM_TOKEN]
+  Taylor & Francis (Informa):
+    closed: false # Have requested access
+    open: false
+    keys: [TANDF_API_KEY]
+  IEEE:
+    closed: false # key works for metadata only; no full-text access to subscription papers
+    open: false
+    keys: [IEEE_API_KEY]
+
+# Journals never to pull from, open or closed: OpenAlex source IDs (S...) or ISSN-L,
+# as in the journal_id and issn_l columns of source/candidates.csv.
+exclude_journals: []
+
+# Papers never to pick, because an earlier batch already has them: papers.csv files, relative to
+# this file. Their candidates are dropped from the pool before anything else.
+exclude_papers: [../trial3-100papers/papers.csv]
+
+# Which cells take 3 papers (2 open + 1 closed) and which take 2 (1 + 1).
+#   standard  batch 1's checkerboard
+#   flipped   the opposite cells, so batch 1 and batch 2 together give every cell 5 papers
+checkerboard: flipped
+
+# If a cell cannot get its closed paper(s), fill the slot with the cell's next open
+# candidate instead (and the other way round, if it runs out of open ones), so every cell
+# still gets 2 or 3 papers. Closed candidates are always tried first; a backfilled paper is
+# marked in papers.csv's filled_for column. On a rerun after a publisher API starts working,
+# the closed paper takes its slot back, and the backfilled open PDF stays on disk unused.
+backfill: true
+
+# Items that are not research papers (news, editorials, opinion, conference abstracts, cover
+# profiles). OpenAlex labels them all type "article", so the candidate filter lets them through.
+non_research:
+  # Before download: skip candidates that OpenAlex lists with no references and at most
+  # max_pages pages, or no page range. Longer papers with no references are kept, because
+  # their references are usually just missing from OpenAlex. Needs the referenced_works_count
+  # and page_span columns in candidates.csv (scripts/enrich_candidates.py adds them).
+  skip_unreferenced: true
+  max_pages: 3
+  # After download: look for an article-type label at the top of the PDF's first page, such
+  # as "EDITORIAL", "NEWS & REPORTS", "Opinion", "Comment" or "Cover Profile".
+  #   reject  the candidate is not used and the cell moves on to its next one; the PDF stays
+  #           on disk, so a rerun does not pay for it again
+  #   flag    the paper is used, and the label goes in papers.csv's first_page_label column
+  #   off     no check
+  first_page_label: reject

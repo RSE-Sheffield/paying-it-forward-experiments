@@ -51,14 +51,14 @@ GROUP_FILTER = {
     "closed": "is_oa:false,primary_location.source.publisher_lineage:" + "|".join(CLOSED_PUBLISHERS),
 }
 SELECT = ("id,doi,title,publication_year,publication_date,primary_location,primary_topic,"
-          "open_access,best_oa_location,has_content,cited_by_count")
+          "open_access,best_oa_location,has_content,cited_by_count,referenced_works_count,biblio")
 COLUMNS = [
     "domain", "year", "rank_in_cell", "access_group", "rank_in_group",
     "openalex_id", "doi", "title", "publication_date",
     "journal", "journal_id", "issn_l", "publisher", "closed_publisher_group",
     "field", "subfield", "oa_status", "is_oa", "license",
     "openalex_pdf", "openalex_content_url", "oa_pdf_url", "oa_url", "landing_page_url",
-    "cited_by_count", "sample_position",
+    "cited_by_count", "referenced_works_count", "page_span", "sample_position",
 ]
 
 
@@ -85,6 +85,17 @@ def fetch_sample(filt, n, seed, key):
         out.extend(results)
         page += 1
     return out[:n]
+
+
+def page_span(biblio) -> int | str:
+    """Number of pages from OpenAlex's biblio first_page/last_page, or "" if they are missing
+    or not plain page numbers (e.g. article numbers like e0123)."""
+    b = biblio or {}
+    try:
+        first, last = int(b.get("first_page")), int(b.get("last_page"))
+    except (TypeError, ValueError):
+        return ""
+    return last - first + 1 if last >= first else ""
 
 
 def short(oa_id):
@@ -117,7 +128,9 @@ def to_row(w, domain, year, group, pos):
         "openalex_content_url": f"https://content.openalex.org/works/{wid}.pdf" if has_pdf else "",
         "oa_pdf_url": best.get("pdf_url") or "", "oa_url": oa.get("oa_url") or "",
         "landing_page_url": loc.get("landing_page_url") or "",
-        "cited_by_count": w.get("cited_by_count"), "sample_position": pos,
+        "cited_by_count": w.get("cited_by_count"),
+        "referenced_works_count": w.get("referenced_works_count"), "page_span": page_span(w.get("biblio")),
+        "sample_position": pos,
     }
 
 

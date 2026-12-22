@@ -3,6 +3,12 @@
 The aim is 100 peer-reviewed articles from 2017–2026, spread evenly over the 4 OpenAlex
 domains and 10 years, and mixing open-access and closed (subscription) papers.
 
+A second, separate set of 100 papers from the same candidate pool is in
+[`trial3-batch2-100papers`](../trial3-batch2-100papers/README.md). It excludes this batch's papers
+and uses the opposite checkerboard, so the two batches together have 5 papers in every cell.
+A third set, [`trial3-batch3-100papers`](../trial3-batch3-100papers/README.md), excludes both and
+is almost all open papers, because the pool's downloadable closed candidates have run out.
+
 ## Design
 
 - **Frame:** OpenAlex works with all of these:
@@ -21,9 +27,10 @@ domains and 10 years, and mixing open-access and closed (subscription) papers.
 | Path | What it is |
 |---|---|
 | `scripts/build_candidates.py` | Draws the candidate pool from the OpenAlex API |
+| `scripts/enrich_candidates.py` | Adds `referenced_works_count` and `page_span` to an existing pool, without changing its rows |
 | `source/candidates.csv` | The pool: 20 ranked candidates per cell (10 open, 10 closed), 800 rows |
-| `source/pull.json` | The filters, seed and command that built the pool |
-| `config.yaml` | Which routes and publishers to try, journals to exclude, backfill |
+| `source/pull.json` | The filters, seed and command that built the pool, and when it was enriched |
+| `config.yaml` | Which routes and publishers to try, journals to exclude, backfill, non-research filters |
 | `scripts/collect_pdfs.py` | Picks papers from the pool and downloads their PDFs |
 | `papers.csv` | The selected papers (written by `collect_pdfs.py`) |
 | `source/attempts.csv` | Every download attempt, added to on each run |
@@ -49,19 +56,36 @@ OpenAlex data changes over time, so a rebuild may not match the committed `sourc
 
 There is no `has_abstract` filter. Elsevier withholds abstracts from OpenAlex, so requiring one would drop almost every Elsevier article.
 
+**Enrichment.** The committed pool was built before `build_candidates.py` recorded `referenced_works_count` and `page_span`, which the non-research filter needs. Those two columns were added on 2026-12-11 with:
+
+```
+python3 factors/datasets/trial3-100papers/scripts/enrich_candidates.py
+```
+
+This fetches only those two fields by work ID; every other column, and the rows and ranks, stay as drawn. `pull.json` records the date under `enriched`. A fresh build writes both columns itself.
+
 ### 2. Settings: `config.yaml`
 
 | Setting | What it does |
 |---|---|
 | `routes` | Where to look for each PDF, in order: `openalex`, `publisher`, `oa_url` |
-| `publishers.<name>.try` | Whether to use that publisher's closed papers and API. When it is `false`, the publisher's closed candidates are skipped and the cell moves to its next closed candidate; its open papers still come through OpenAlex. |
+| `publishers.<name>.closed` | Whether to use that publisher's closed papers, fetched through its API. When it is `false`, the publisher's closed candidates are skipped and the cell moves to its next closed candidate. |
+| `publishers.<name>.open` | Whether to also try that publisher's API for its open-access papers, when the routes before `publisher` (e.g. OpenAlex) have no PDF. When it is `false`, its open papers are still used, but only through the other routes. |
 | `publishers.<name>.keys` | The `.secrets` entries that publisher's API needs |
 | `exclude_journals` | Journals never to use, open or closed: OpenAlex source IDs (`S…`) or ISSN-L |
 | `backfill` | When `true` (the default), a cell that cannot get its closed paper fills the slot with its next open candidate, and vice versa, so every cell still gets its 2 or 3 papers |
+| `non_research.skip_unreferenced` | Before download, skip candidates that OpenAlex lists with no references and at most `max_pages` pages (or no page range): mostly news, editorials and conference abstracts |
+| `non_research.max_pages` | The page limit for that rule (3). Longer papers with no references are kept, because their references are usually just missing from OpenAlex |
+| `exclude_papers` | `papers.csv` files (relative to the config file) whose papers are never picked; batch 2 lists this batch's |
+| `checkerboard` | `standard` (the default, this batch) or `flipped` (batch 2): which cells take 3 papers and which take 2 |
+| `non_research.first_page_label` | After download, look for an article-type label such as "EDITORIAL" or "NEWS & REPORTS" at the top of the PDF's first page. `reject` skips the candidate, `flag` keeps it and records the label in `papers.csv`, `off` does no check |
 
-The config starts with Elsevier, Springer Nature and Wiley on, because those are the publishers we have institutional TDM access to. Taylor & Francis and IEEE are off. With those settings, each cell keeps 6–8 of its 10 closed candidates.
+The current config follows the key tests of 2026-12-11 (see [Publisher APIs](#publisher-apis)):
+- **Wiley:** on for both closed and open papers.
+- **Elsevier:** on for open papers only. Its API returns gold and hybrid open-access PDFs, but refuses closed papers.
+- **Springer Nature, Taylor & Francis and IEEE:** off.
 
-Turning a publisher off changes which closed papers are sampled, so record the config used alongside the PDFs. `config.yaml` holds no secrets and is committed.
+Turning a publisher's `closed` setting off changes which closed papers are sampled. Its `open` setting changes which open papers can be downloaded. Either way, record the config used alongside the PDFs. `config.yaml` holds no secrets and is committed.
 
 ### 3. PDFs
 
@@ -136,18 +160,19 @@ All cells done ──> write papers.csv (route, sha256, title_match)
   - otherwise 2 papers (1 open + 1 closed).
 
   The domain positions are Life 0, Social 1, Physical 2 and Health 3. This makes the checkerboard: 25 papers per domain, 10 per year, 60 open and 40 closed.
-- **Filtering:** two kinds of candidate are dropped:
+- **Filtering:** three kinds of candidate are dropped:
   - any candidate from a journal in `exclude_journals`;
-  - a closed candidate whose publisher has `try: false`.
+  - a closed candidate whose publisher has `closed: false` (its open papers stay);
+  - with `non_research.skip_unreferenced`, a candidate with `referenced_works_count` 0 and a `page_span` of at most `max_pages`, or none. With `-v`, each one is listed.
 
-  Its open papers stay.
+  On the 2026-12-11 pool this drops 26 of the 800 candidates as likely non-research. Examples are news items, a *Lancet* profile, columns, a botanical naming proposal and conference abstracts. 8 longer papers with no references (4–27 pages) are kept.
 - **History:** `source/attempts.csv` is read to find which route each existing PDF came from. Keys are loaded from `.secrets`, except in a dry run.
 
 ### 2. Filling a cell
 
 The open group is filled first, then the closed group. Each group makes two passes over its candidates in `rank_in_group` order:
 
-1. **Already downloaded.** Any candidate with a valid PDF in `content/pdfs/` is taken, best rank first, until the quota is met. Nothing is requested. Its route comes from `attempts.csv`; a PDF with no download record there is labelled `manual`.
+1. **Already downloaded.** Any candidate with a valid PDF in `content/pdfs/` is taken, best rank first, until the quota is met. Nothing is requested. Its route comes from `attempts.csv`; a PDF with no download record there is labelled `manual`. With `first_page_label: reject`, a PDF on disk whose first page carries a non-research label is not taken, and its candidate is not downloaded again.
 2. **Download.** If the quota is still not met, the script walks the remaining candidates in rank order and tries to download each one (step 3). It takes each success and stops at the quota.
 
 If a group is still short:
@@ -163,11 +188,15 @@ Each route in `routes` is tried in order. The first valid PDF wins, and the rest
 | Route | Skipped without a request when… | Otherwise |
 |---|---|---|
 | `openalex` | OpenAlex has no PDF (`openalex_pdf` is false) | Downloads `content.openalex.org/works/<id>.pdf` with `OPENALEX_API_KEY`, at $0.01 each |
-| `publisher` | the paper is not from one of the five publishers, its publisher has `try: false`, or a key in `keys` is missing from `.secrets` | Calls `fetch_from_publisher()`. **This is a placeholder, so for now it always fails.** |
+| `publisher` | the paper is not from one of the five publishers, its publisher is off for the paper's group (`closed: false` or `open: false`), or a key in `keys` is missing from `.secrets` | Calls the publisher's function in `PUBLISHER_FETCHERS`; a publisher with none fails as "not written yet" |
 | `oa_url` | there is no `oa_pdf_url` | Downloads the free OA link |
 
 What happens to each response:
 - **Valid:** the download goes to a temporary file. It counts only if it is at least 1 kB, starts with `%PDF-` and ends with `%%EOF`. A valid file is moved to `content/pdfs/<openalex_id>.pdf`.
+- **Non-research label** (with `first_page_label: reject`): if the first page of a valid PDF has a label such as "EDITORIAL", "NEWS & REPORTS", "Opinion", "Comment" or "Cover Profile" within its first 10 lines, the candidate is rejected and the cell moves on.
+  - **Matching:** the label must be a whole line, so body text and "Correspondence:" lines do not count.
+  - **Not treated as labels:** "Letter" (*Nature*'s research Letters), "Review", "Case report" and "Abstract".
+  - **Record:** the PDF stays on disk, so it is not paid for again, and the label goes in the `attempts.csv` note.
 - **Not a PDF**, such as an HTML login page, or an HTTP error: the response is discarded and the next route is tried.
 - **All routes fail:** the candidate fails, and the cell moves on to its next-ranked candidate.
 - **Requests:** each request made is appended to `source/attempts.csv` straight away. Requests are spaced by `--delay` (1 s).
@@ -179,7 +208,8 @@ What happens to each response:
 When every cell is done, `papers.csv` is written: one row per selected paper, in cell order and `rank_in_cell` within a cell. Each row has the candidate's metadata plus:
 - `route`, and `filled_for` for backfilled papers;
 - `pdf_path`, `bytes` and `sha256`;
-- `title_match`, the share of title words found in the PDF's first two pages. PDFs below 0.6 are listed for checking by hand.
+- `title_match`, the share of title words found in the PDF's first two pages. PDFs below 0.6 are listed for checking by hand;
+- `first_page_label`, any non-research label on the first page (empty unless `first_page_label` is `flag`, since `reject` never selects such papers). Labelled papers are listed at the end.
 
 If the run was interrupted (Ctrl-C) or stopped by the budget, `papers.csv` is left as it was. The next run rebuilds it from the PDFs on disk.
 
@@ -188,6 +218,10 @@ If the run was interrupted (Ctrl-C) or stopped by the budget, `papers.csv` is le
 - **Availability shapes the sample.** Ranks are random, but a candidate is used only if its PDF can be got. A cell's paper is therefore the best-ranked candidate that is available, not simply the best-ranked one. Open papers without an OpenAlex PDF are passed over, and so are closed papers until the publisher APIs exist.
 - **Earlier picks are kept.** Because PDFs on disk count first, a rerun keeps what it already has, even if a better-ranked candidate has since become available. To redraw a cell, delete its PDFs and rerun.
 - **The config changes the sample.** Turning a publisher or route on or off changes which candidates can be picked, so keep the config used with each set of PDFs.
+- **Non-research items are filtered, not perfectly.**
+  - **What is missed:** an editorial with references and no label, a short news item with references, or a conference abstract without a label.
+  - **What is wrongly dropped:** a real but short paper whose references OpenAlex is missing.
+  - **Reviews, protocols and case reports are kept.** Decide separately whether they belong in the sample.
 
 ## Publisher APIs
 
@@ -195,11 +229,19 @@ Each publisher's fetch function is listed in `PUBLISHER_FETCHERS` in `scripts/co
 
 | Publisher | Function | Status |
 |---|---|---|
-| Elsevier | `fetch_elsevier` | Written; closed papers not yet accessible (see below) |
+| Elsevier | `fetch_elsevier` | Written. Open papers: gold and hybrid work, bronze and green refused. Closed papers: refused (see below). On for open papers only. |
 | Springer Nature | — | Not written |
-| Wiley | `fetch_wiley` | Written and working: 6 of 6 closed test papers downloaded (2026-12-04) |
+| Wiley | `fetch_wiley` | Written and working for open papers (gold, hybrid, bronze, green) and closed ones. On for both. |
 | Taylor & Francis | — | Not written; off in config |
-| IEEE | — | Not written; off in config |
+| IEEE | — | Not written; off in config. The key works for the Xplore metadata API. Open papers' full text comes from the Open Access API as JSON text, not a PDF. Closed papers are refused. |
+
+**Key tests, 2026-12-11, university network.** We tried open papers of each OA type and closed papers from the candidate pool:
+
+| Publisher | Open | Closed |
+|---|---|---|
+| Wiley | 4 of 4 | 3 of 3 |
+| Elsevier | 2 of 4 (gold, hybrid) | 0 of 3 |
+| IEEE | 1 of 1, as text only | 0 of 3 |
 
 ### Elsevier
 

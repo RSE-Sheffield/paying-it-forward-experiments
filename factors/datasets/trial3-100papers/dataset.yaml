@@ -1,0 +1,29 @@
+title: Trial 3 — 100 papers across domains, years and access
+description: >
+  100 peer-reviewed OpenAlex articles from 2017–2026: 25 per OpenAlex domain and
+  10 per year, in a checkerboard of 2- and 3-paper cells, with 60 open-access and
+  40 closed (subscription) papers. See README.md for the design.
+paper_id: openalex_id
+provenance:
+  drawn_by: >
+    scripts/build_candidates.py (OpenAlex, seed 20261203) wrote source/candidates.csv,
+    800 ranked candidates; scripts/enrich_candidates.py added referenced_works_count and
+    page_span on 2026-12-11. source/pull.json records the filters and commands.
+  papers_csv: >
+    scripts/collect_pdfs.py with config.yaml (routes, publishers, non-research filters),
+    run on 2026-12-11; source/attempts.csv logs every download attempt and
+    source/run-2026-12-11*.log the runs.
+content:
+  pdf:
+    format: pdf
+    path: content/pdfs/{paper_id}.pdf
+    method: >
+      OpenAlex content API for open papers, else the publisher's TDM API (Wiley for closed
+      papers; Wiley and Elsevier for open papers); see the route column of papers.csv and
+      source/attempts.csv.
+    build: python3 factors/datasets/trial3-100papers/scripts/collect_pdfs.py
+  text:
+    format: jsonl
+    path: content/text.jsonl
+    method: pdftotext (poppler) over content/pdfs; no separate abstract
+    build: uv run pif dataset extract-text trial3-100papers

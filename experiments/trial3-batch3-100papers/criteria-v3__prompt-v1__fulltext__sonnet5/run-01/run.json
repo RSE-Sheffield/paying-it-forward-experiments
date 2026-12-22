@@ -1,0 +1,19 @@
+{
+  "run": "run-01",
+  "status": "complete",
+  "started_at": "2026-12-15T09:08:41+00:00",
+  "finished_at": "2026-12-15T09:14:21+00:00",
+  "papers_total": 100,
+  "papers_judged": 100,
+  "limit": null,
+  "failures": [],
+  "code": {
+    "commit": "c1f925ec2e2282aa4aebb2c436ee0c27b69be0c2",
+    "dirty": false
+  },
+  "host": "ssfrse1",
+  "provider": {},
+  "content": {
+    "text": "4d8327915ab1"
+  }
+}

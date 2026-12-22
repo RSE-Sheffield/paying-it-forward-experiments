@@ -1,0 +1,35 @@
+title: Trial 3, batch 3 — a third 100 papers across domains, years and access
+description: >
+  A third set of 100 peer-reviewed OpenAlex articles from 2017–2026, drawn from trial 3's
+  candidate pool with batches 1 and 2 excluded and the flipped checkerboard (as batch 2):
+  25 per OpenAlex domain and 10 per year. Only 6 closed (Wiley) papers: the pool's
+  downloadable closed candidates had run out, so 34 closed slots were backfilled with open
+  papers (94 open in all). See README.md.
+paper_id: openalex_id
+provenance:
+  drawn_by: >
+    The trial 3 pool, ../trial3-100papers/source/candidates.csv (OpenAlex, seed 20261203),
+    excluding the papers in ../trial3-100papers/papers.csv and
+    ../trial3-batch2-100papers/papers.csv. No new candidates were drawn.
+  papers_csv: >
+    ../trial3-100papers/scripts/collect_pdfs.py with this folder's config.yaml (exclude_papers,
+    checkerboard: flipped), run on 2026-12-15; source/attempts.csv logs every download attempt
+    and source/run-2026-12-15.log the run.
+content:
+  pdf:
+    format: pdf
+    path: content/pdfs/{paper_id}.pdf
+    method: >
+      OpenAlex content API for open papers, else the publisher's TDM API (Wiley for closed
+      papers; Wiley and Elsevier for open papers); see the route column of papers.csv and
+      source/attempts.csv.
+    build: >
+      uv run python factors/datasets/trial3-100papers/scripts/collect_pdfs.py
+      factors/datasets/trial3-100papers/source/candidates.csv
+      factors/datasets/trial3-batch3-100papers
+      --config factors/datasets/trial3-batch3-100papers/config.yaml
+  text:
+    format: jsonl
+    path: content/text.jsonl
+    method: pdftotext (poppler) over content/pdfs; no separate abstract
+    build: uv run pif dataset extract-text trial3-batch3-100papers

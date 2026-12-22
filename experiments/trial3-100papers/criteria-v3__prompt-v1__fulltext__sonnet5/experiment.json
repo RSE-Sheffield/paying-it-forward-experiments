@@ -1,0 +1,30 @@
+{
+  "dataset": "trial3-100papers",
+  "criteria": "v3",
+  "prompt": "v1",
+  "input": "fulltext",
+  "reviewer": "sonnet5",
+  "fingerprints": {
+    "dataset": "78143ad53317",
+    "criteria": "205c5500049a",
+    "prompt": "0f3a989c11d8",
+    "input": "4e926d166829",
+    "reviewer": "1ff7446f6c2f"
+  },
+  "reviewer_spec": {
+    "description": "Claude Sonnet 5 through the Anthropic API, forced tool call for the answer, provider defaults otherwise.",
+    "kind": "model",
+    "provider": "anthropic",
+    "model": "claude-sonnet-5",
+    "settings": {
+      "max_tokens": 600,
+      "timeout_s": 600
+    }
+  },
+  "input_spec": {
+    "description": "The whole paper. A model gets title, journal, year and abstract, then the dataset's extracted full text inline; a person reads the full paper. The default input when none is given.\n",
+    "body": "text",
+    "template": "TITLE: {title}\n\nJOURNAL: {journal}  YEAR: {year}\n\nABSTRACT:\n{abstract}\n\nFULL TEXT:\n{text}\n"
+  },
+  "created_at": "2026-12-11T15:18:05+00:00"
+}

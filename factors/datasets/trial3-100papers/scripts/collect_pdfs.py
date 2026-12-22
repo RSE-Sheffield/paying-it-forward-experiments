@@ -3,20 +3,27 @@
 Quotas. 100 papers over 4 domains x 10 years is 2.5 per cell, so half the cells take 3 and
 half take 2, in a checkerboard: each domain gets 25 (five years of 3, five of 2) and each year
 gets 10 (two domains with 3, two with 2). A cell of 3 takes 2 open + 1 closed, a cell of 2
-takes 1 open + 1 closed, so the set is 60 open / 40 closed.
+takes 1 open + 1 closed, so the set is 60 open / 40 closed. checkerboard: flipped in the
+config swaps which cells take 3 and which take 2, for a second batch from the same pool: the two
+batches together give every cell 5 papers.
 
 Order. Within a cell, each group's candidates are tried in rank_in_group order until the
 group's quota is met. With backfill on, a group that runs out is made up from the other
 group's remaining candidates (marked in filled_for); without it the cell is left short.
 Each candidate tries the routes in the config's order and stops at the first PDF:
   openalex   OpenAlex content endpoint, when OpenAlex holds the PDF ($0.01 each, OPENALEX_API_KEY)
-  publisher  the publisher's TDM API, for the publishers switched on in the config
+  publisher  the publisher's TDM API, for the publishers (and access groups) switched on in the config
              (written for Elsevier and Wiley; Springer Nature, T&F and IEEE not yet: PUBLISHER_FETCHERS)
   oa_url     best_oa_location.pdf_url, a free link; may be an accepted manuscript
 
-Config (config.yaml in the dataset folder, or --config): the routes, which of the five
-publishers to try (closed candidates from a publisher that is off are skipped), the .secrets
-key names each publisher needs, journals to exclude, and backfill.
+Config (config.yaml in the dataset folder, or --config): the routes; for each of the five
+publishers, whether to use its API for closed papers (closed: false skips its closed
+candidates) and for open ones (open: false leaves them to the other routes), and the .secrets
+key names it needs; journals to exclude; papers to exclude (exclude_papers: the papers.csv of
+an earlier batch); the checkerboard (standard or flipped); backfill; and non_research, which drops items that
+are not research papers: before download, candidates OpenAlex lists with no references and
+only a few pages (news, editorials, conference abstracts); after download, PDFs whose first
+page is labelled e.g. "EDITORIAL" or "NEWS & REPORTS" (rejected, or only flagged in papers.csv).
 
 A download counts only if it starts with %PDF- and ends with %%EOF. title_match is the share
 of title words found in the first two pages (pdftotext), to catch a wrong paper.
@@ -39,6 +46,10 @@ Writes:
 Usage (defaults: this dataset's source/candidates.csv and this dataset's folder):
   uv run python factors/datasets/trial3-100papers/scripts/collect_pdfs.py [candidates.csv out_dir] \\
       [--config config.yaml] [--dry-run] [-v | -q] [--log-file run.log]
+Batch 2 (factors/datasets/trial3-batch2-100papers) uses this pool and its own folder and config:
+  uv run python factors/datasets/trial3-100papers/scripts/collect_pdfs.py \\
+      factors/datasets/trial3-100papers/source/candidates.csv factors/datasets/trial3-batch2-100papers \\
+      --config factors/datasets/trial3-batch2-100papers/config.yaml
 API keys are read from .secrets (KEY=VALUE lines).
 """
 from __future__ import annotations
@@ -72,10 +83,26 @@ ROUTES = ("openalex", "publisher", "oa_url")
 PUBLISHERS = ("Elsevier", "Springer Nature", "Wiley", "Taylor & Francis (Informa)", "IEEE")
 OPENALEX_PRICE = 0.01  # dollars per PDF from the content endpoint
 USER_AGENT = "pif-pdf-collector"
-EXTRA_COLUMNS = ["filled_for", "route", "pdf_path", "bytes", "sha256", "title_match", "fetched_at"]
+EXTRA_COLUMNS = ["filled_for", "route", "pdf_path", "bytes", "sha256", "title_match", "first_page_label",
+                 "fetched_at"]
 ATTEMPT_COLUMNS = ["at", "openalex_id", "domain", "year", "access_group", "route", "outcome",
                    "note", "url", "bytes"]
 LOW_TITLE_MATCH = 0.6
+LABEL_MODES = ("reject", "flag", "off")
+CHECKERBOARDS = ("standard", "flipped")
+# Article-type labels that publishers print at the top of the first page of items that are not
+# research papers. A label must be a whole line among the first LABEL_LINES lines, so body text
+# ("the genome draft", "Correspondence: Dr X", Elsevier's "Highlights" box) does not count.
+# Deliberately left out: "Letter" (Nature's research Letters), "Review", "Case report", "Abstract".
+NON_RESEARCH_LABEL = re.compile(
+    r"news|news (&|and) (reports|views)|news (feature|focus|in brief)|in the news|"
+    r"(guest )?editorial|editor'?s'? (note|choice|introduction)|opinion|commentary|comment|"
+    r"perspectives?|viewpoint|letter to the editor|cover (profile|feature|picture|story)|"
+    r"book reviews?|interview|obituary|in memoriam|erratum|corrigendum|correction|"
+    r"retraction( note)?|expression of concern|research highlights?|"
+    r"(meeting|conference) (report|abstracts?)")
+WELCOME_LINE = re.compile(r"welcome to the .{0,40}issue", re.I)  # a magazine's issue introduction
+LABEL_LINES = 10
 
 
 # ---------------------------------------------------------------------------- config
@@ -92,31 +119,80 @@ def load_config(path: Path) -> dict:
         errors.append(f"unknown publisher(s) {unknown}; names are {', '.join(PUBLISHERS)}")
     for name in PUBLISHERS:
         p = publishers.setdefault(name, {})
-        if not isinstance(p, dict) or not isinstance(p.setdefault("try", False), bool):
-            errors.append(f"publishers.{name}.try must be true or false")
-        elif not isinstance(p.setdefault("keys", []), list):
+        if not isinstance(p, dict):
+            errors.append(f"publishers.{name} must be a mapping")
+            continue
+        if "try" in p:
+            errors.append(f"publishers.{name}.try has been split into closed: and open:")
+        for group in ("closed", "open"):
+            if not isinstance(p.setdefault(group, False), bool):
+                errors.append(f"publishers.{name}.{group} must be true or false")
+        if not isinstance(p.setdefault("keys", []), list):
             errors.append(f"publishers.{name}.keys must be a list")
     cfg["publishers"] = publishers
     cfg["exclude_journals"] = {str(j) for j in cfg.get("exclude_journals") or []}
+    excluded_papers = cfg.get("exclude_papers") or []
+    cfg["exclude_papers"] = {}  # papers.csv path -> its openalex ids
+    if not isinstance(excluded_papers, list):
+        errors.append("exclude_papers must be a list of papers.csv paths")
+        excluded_papers = []
+    for entry in excluded_papers:
+        csv_path = (path.parent / str(entry)).resolve()  # relative to the config file
+        if not csv_path.is_file():
+            errors.append(f"exclude_papers: {entry} not found (looked for {csv_path})")
+            continue
+        cfg["exclude_papers"][csv_path] = {r["openalex_id"] for r in read_csv(csv_path)}
+    if cfg.setdefault("checkerboard", "standard") not in CHECKERBOARDS:
+        errors.append(f"checkerboard must be one of {', '.join(CHECKERBOARDS)}")
     if not isinstance(cfg.setdefault("backfill", False), bool):
         errors.append("backfill must be true or false")
+    nr = cfg.get("non_research") or {}
+    if not isinstance(nr, dict):
+        errors.append("non_research must be a mapping")
+        nr = {}
+    if not isinstance(nr.setdefault("skip_unreferenced", False), bool):
+        errors.append("non_research.skip_unreferenced must be true or false")
+    max_pages = nr.setdefault("max_pages", 3)
+    if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 0:
+        errors.append("non_research.max_pages must be a whole number of pages")
+    if nr.setdefault("first_page_label", "off") not in LABEL_MODES:
+        errors.append(f"non_research.first_page_label must be one of {', '.join(LABEL_MODES)}")
+    cfg["non_research"] = nr
     if errors:
         raise SystemExit(f"{path}:\n  " + "\n  ".join(errors))
     return cfg
 
 
+def non_research_reason(row: dict, cfg: dict) -> str:
+    """Why OpenAlex's metadata marks this candidate as likely not a research paper, or "".
+    With skip_unreferenced on: no references and at most max_pages pages (or no page range).
+    Long papers with no references are kept: their references are usually just missing."""
+    nr = cfg["non_research"]
+    if not nr["skip_unreferenced"] or row.get("referenced_works_count") != "0":
+        return ""
+    span = row.get("page_span", "")
+    if span == "" or int(span) <= nr["max_pages"]:
+        return f"no references, {span or 'unknown'} page(s)"
+    return ""
+
+
 def usable(row: dict, cfg: dict) -> bool:
-    """False for a candidate from an excluded journal, or a closed one from a publisher that is off."""
+    """False for a candidate from an excluded journal, a closed one from a publisher that is off,
+    or one the non_research settings rule out before download."""
     if {row["journal_id"], row["issn_l"]} & cfg["exclude_journals"]:
         return False
-    return row["access_group"] != "closed" or cfg["publishers"][row["closed_publisher_group"]]["try"]
+    if row["access_group"] == "closed" and not cfg["publishers"][row["closed_publisher_group"]]["closed"]:
+        return False
+    return not non_research_reason(row, cfg)
 
 
 # ---------------------------------------------------------------------------- quotas
 
-def cell_quota(domain_index: int, year: int) -> dict[str, int]:
-    """3 (2 open + 1 closed) or 2 (1 + 1) papers, alternating by domain and year."""
-    return {"open": 2, "closed": 1} if (domain_index + year) % 2 == 0 else {"open": 1, "closed": 1}
+def cell_quota(domain_index: int, year: int, flipped: bool = False) -> dict[str, int]:
+    """3 (2 open + 1 closed) or 2 (1 + 1) papers, alternating by domain and year. Flipped swaps
+    the two, so a cell that takes 3 in the standard checkerboard takes 2, and the other way round."""
+    three = (domain_index + year) % 2 == (1 if flipped else 0)
+    return {"open": 2, "closed": 1} if three else {"open": 1, "closed": 1}
 
 
 # ---------------------------------------------------------------------------- routes
@@ -187,8 +263,9 @@ class Fetcher:
         publisher = row["closed_publisher_group"]
         if not publisher:
             return None, "not one of the five publishers", ""
-        if not self.publishers[publisher]["try"]:
-            return None, f"{publisher} is off in the config", ""
+        group = "closed" if row["access_group"] == "closed" else "open"
+        if not self.publishers[publisher][group]:
+            return None, f"{publisher} is off for {group} papers in the config", ""
         if publisher in self.disabled:
             return None, f"{publisher} switched off for this run ({self.disabled[publisher]})", ""
         if self.dry_run:
@@ -291,7 +368,7 @@ def fetch_elsevier(row: dict, secrets: dict, fetcher: Fetcher):
         status = r.headers.get("X-ELS-Status", "").split(" - ")[0] or "not entitled"
         stats[status] += 1
         if stats[status] == 5 and not stats["ok"] and status == "AUTHENTICATION_ERROR":
-            log.warning("Elsevier: the first 5 closed papers were all refused with AUTHENTICATION_ERROR, "
+            log.warning("Elsevier: the first 5 papers sent to it were all refused with AUTHENTICATION_ERROR, "
                         "so Elsevier does not recognise this machine as a subscriber. Run on the "
                         "university network or VPN, or add ELSEVIER_INSTTOKEN to .secrets.")
         return None, f"HTTP 403: {status}", url
@@ -378,7 +455,7 @@ def fetch_wiley(row: dict, secrets: dict, fetcher: Fetcher):
     if r.status_code == 403:
         stats["403"] += 1
         if stats["403"] == 5 and not stats["ok"]:
-            log.warning("Wiley: the first 5 closed papers were all refused (HTTP 403). Wiley's TDM access "
+            log.warning("Wiley: the first 5 papers sent to it were all refused (HTTP 403). Wiley's TDM access "
                         "is by IP address only: run on the university network, not off campus or in the cloud.")
         return None, "HTTP 403: access denied (not entitled, or IP not recognised)", url
     if r.status_code == 404:
@@ -421,6 +498,21 @@ def title_match(path: Path, title: str) -> str:
                          capture_output=True, text=True)
     found, want = set(words(res.stdout)), words(title)
     return str(round(sum(w in found for w in want) / len(want), 2)) if want else ""
+
+
+def first_page_label(path: Path) -> str:
+    """The non-research article-type label near the top of the PDF's first page, as printed
+    (e.g. "EDITORIAL", "NEWS & REPORTS"), or "" if there is none or pdftotext is missing."""
+    if not shutil.which("pdftotext"):
+        return ""
+    res = subprocess.run(["pdftotext", "-l", "1", "-enc", "UTF-8", str(path), "-"],
+                         capture_output=True, text=True)
+    lines = [line.strip() for line in res.stdout.splitlines() if line.strip()][:LABEL_LINES]
+    for line in lines:
+        norm = " ".join(re.sub(r"^[\W_]+|[\W_]+$", "", line.lower()).split())
+        if NON_RESEARCH_LABEL.fullmatch(norm) or WELCOME_LINE.search(line):
+            return line[:80]
+    return ""
 
 
 def sha256(path: Path) -> str:
@@ -470,9 +562,11 @@ class AttemptLog:
 # ---------------------------------------------------------------------------- selection
 
 class Collector:
-    def __init__(self, fetcher: Fetcher, pdf_dir: Path, attempts: AttemptLog):
+    def __init__(self, fetcher: Fetcher, pdf_dir: Path, attempts: AttemptLog, label_mode: str = "off"):
         self.fetcher, self.pdf_dir, self.attempts = fetcher, pdf_dir, attempts
+        self.label_mode = label_mode
         self.warned: set[str] = set()
+        self.rejected: dict[str, str] = {}  # openalex_id -> first-page label that ruled it out
 
     def pdf_path(self, row) -> Path:
         return self.pdf_dir / f"{row['openalex_id']}.pdf"
@@ -487,8 +581,22 @@ class Collector:
             self.warned.add(key)
             log.warning(msg, *args)
 
+    def reject_label(self, row) -> str:
+        """With first_page_label: reject, the non-research label on the PDF on disk, if any (and
+        the candidate is remembered as rejected, so it is neither taken nor downloaded again)."""
+        if self.label_mode != "reject":
+            return ""
+        label = first_page_label(self.pdf_path(row))
+        if label:
+            self.rejected[row["openalex_id"]] = label
+        return label
+
     def existing(self, row) -> dict | None:
         if self.fetcher.dry_run or not is_pdf(self.pdf_path(row)):
+            return None
+        if label := self.reject_label(row):
+            log.info("  ✗ %s: already downloaded, but its first page says %r: not a research paper",
+                     self.label(row), label)
             return None
         route, at = self.attempts.ok_route.get(row["openalex_id"], ("manual", ""))
         return {"route": route, "fetched_at": at}
@@ -507,7 +615,7 @@ class Collector:
                               "Rerun tomorrow to continue.") from e
             except PublisherUnavailable as e:
                 publisher = row["closed_publisher_group"]
-                log.error("%s: %s. Not trying %s again this run; its closed slots fall to the next "
+                log.error("%s: %s. Not trying %s again this run; its papers fall to the next "
                           "candidates (or backfill).", publisher, e, publisher)
                 self.fetcher.disabled[publisher] = str(e)
                 data, note, url = None, f"{publisher} unavailable: {e}", ""
@@ -541,8 +649,14 @@ class Collector:
             if is_pdf(Path(tmp)):
                 os.chmod(tmp, 0o644)
                 os.replace(tmp, self.pdf_path(row))
-                self.attempts.add(**entry, outcome="ok", bytes=len(data))
+                label = self.reject_label(row)
+                self.attempts.add(**{**entry, "note": f"first page says {label!r}: rejected" if label else note},
+                                  outcome="ok", bytes=len(data))
                 spend = f" · OpenAlex spend ${self.fetcher.paid * OPENALEX_PRICE:.2f}" if route == "openalex" else ""
+                if label:  # the PDF stays on disk so a rerun does not pay for it again
+                    log.info("  ✗ %s: %s, %s, but its first page says %r: not a research paper%s",
+                             self.label(row), route, size(len(data)), label, spend)
+                    return None
                 log.info("  ✓ %s: %s, %s in %.1fs%s", self.label(row), route, size(len(data)), seconds, spend)
                 return {"route": route, "fetched_at": entry["at"]}
             os.remove(tmp)
@@ -561,7 +675,7 @@ class Collector:
             for row in candidates:
                 if got >= need:
                     return got
-                if row["openalex_id"] in taken:
+                if row["openalex_id"] in taken or row["openalex_id"] in self.rejected:
                     continue
                 if pass_ == "existing":
                     result = self.existing(row)
@@ -619,27 +733,46 @@ def main():
     started = time.monotonic()
 
     cfg = load_config(a.config)
-    on = [p for p in PUBLISHERS if cfg["publishers"][p]["try"]]
+    on = {g: ", ".join(p for p in PUBLISHERS if cfg["publishers"][p][g]) or "none" for g in ("closed", "open")}
     log.info("%s from %s", "DRY RUN: nothing will be downloaded. Planning" if a.dry_run else "Collecting PDFs",
              a.candidates)
-    log.info("Config %s: routes %s · publishers on: %s · off: %s · %d journal(s) excluded · backfill %s",
-             a.config.name, " → ".join(cfg["routes"]), ", ".join(on) or "none",
-             ", ".join(p for p in PUBLISHERS if p not in on) or "none",
-             len(cfg["exclude_journals"]), "on" if cfg["backfill"] else "off")
+    log.info("Config %s: routes %s · publisher API for closed papers: %s · for open papers: %s · "
+             "%d journal(s) excluded · %s checkerboard · backfill %s",
+             a.config, " → ".join(cfg["routes"]), on["closed"], on["open"],
+             len(cfg["exclude_journals"]), cfg["checkerboard"], "on" if cfg["backfill"] else "off")
+    nr = cfg["non_research"]
+    log.info("Non-research filter: skip unreferenced items of up to %d pages %s · first-page label check: %s",
+             nr["max_pages"], "on" if nr["skip_unreferenced"] else "off", nr["first_page_label"])
 
     rows = read_csv(a.candidates)
+    if nr["skip_unreferenced"] and "referenced_works_count" not in rows[0]:
+        raise SystemExit(f"{a.candidates} has no referenced_works_count/page_span columns, which "
+                         "non_research.skip_unreferenced needs. Add them with:\n  python3 "
+                         "factors/datasets/trial3-100papers/scripts/enrich_candidates.py")
+    # Domain positions come from the whole pool, before exclusions, so the checkerboard is the same
+    # for every batch drawn from it.
     domain_index = {d: i for i, d in enumerate(dict.fromkeys(r["domain"] for r in rows))}
+    for csv_path, ids in cfg["exclude_papers"].items():
+        before = len(rows)
+        rows = [r for r in rows if r["openalex_id"] not in ids]
+        log.info("Excluding %d papers already in %s (%d of them in this pool)",
+                 len(ids), csv_path, before - len(rows))
     cells: dict[tuple[str, int], list[dict]] = defaultdict(list)
     for r in rows:
         cells[(r["domain"], int(r["year"]))].append(r)
     order = sorted(cells, key=lambda c: (domain_index[c[0]], c[1]))
-    quotas = {c: cell_quota(domain_index[c[0]], c[1]) for c in order}
+    quotas = {c: cell_quota(domain_index[c[0]], c[1], cfg["checkerboard"] == "flipped") for c in order}
     target = Counter()
     for q in quotas.values():
         target.update(q)
     skipped = Counter(r["access_group"] for r in rows if not usable(r, cfg))
-    log.info("%d candidates in %d cells; the config skips %d open and %d closed",
-             len(rows), len(cells), skipped["open"], skipped["closed"])
+    non_research = [r for r in rows if non_research_reason(r, cfg)]
+    log.info("%d candidates in %d cells; the config skips %d open and %d closed (%d of them as likely "
+             "non-research: no references, at most %d pages)", len(rows), len(cells), skipped["open"],
+             skipped["closed"], len(non_research), nr["max_pages"])
+    for r in non_research:
+        log.debug("  skipped as likely non-research (%s): %s %s", non_research_reason(r, cfg),
+                  r["openalex_id"], r["title"][:80])
     log.info("Target: %d papers (%d open, %d closed)", sum(target.values()), target["open"], target["closed"])
 
     pdf_dir = a.out_dir / "content" / "pdfs"
@@ -660,7 +793,7 @@ def main():
     attempts = AttemptLog(a.out_dir / "source" / "attempts.csv", enabled=not a.dry_run)
 
     fetcher = Fetcher(cfg, secrets, a.delay, a.timeout, a.dry_run)
-    collector = Collector(fetcher, pdf_dir, attempts)
+    collector = Collector(fetcher, pdf_dir, attempts, nr["first_page_label"])
     selected, shortfalls, interrupted = [], [], False
     try:
         for i, cell in enumerate(order, 1):
@@ -710,6 +843,10 @@ def main():
                     n, group, other, group)
     if shortfalls:
         log.warning("%d cell(s) short:\n  %s", len(shortfalls), "\n  ".join(shortfalls))
+    if collector.rejected:
+        log.warning("%d PDF(s) rejected because their first page marks them as non-research (kept in %s, "
+                    "never selected):\n  %s", len(collector.rejected), pdf_dir,
+                    "\n  ".join(f"{i}: {lab!r}" for i, lab in collector.rejected.items()))
     if a.dry_run:
         log.warning("Dry run: nothing downloaded. OpenAlex PDFs it would buy: %d ($%.2f).",
                     by_route["openalex"], by_route["openalex"] * OPENALEX_PRICE)
@@ -721,7 +858,7 @@ def main():
 
     log.info("Checking %d PDFs (sha256, title match) and writing %s", len(selected), papers_csv)
     cols = ["paper_id"] + list(rows[0]) + EXTRA_COLUMNS
-    low = []
+    low, flagged = [], []
     with open(papers_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
@@ -730,11 +867,19 @@ def main():
             match = title_match(path, r["title"])
             if match and float(match) < LOW_TITLE_MATCH:
                 low.append(f"{r['openalex_id']} ({match}): {r['title'][:80]}")
+            label = first_page_label(path) if nr["first_page_label"] != "off" else ""
+            if label:
+                flagged.append(f"{r['openalex_id']} ({label!r}): {r['title'][:80]}")
             w.writerow({**r, "paper_id": r["openalex_id"], "pdf_path": path.relative_to(a.out_dir),
-                        "bytes": path.stat().st_size, "sha256": sha256(path), "title_match": match})
+                        "bytes": path.stat().st_size, "sha256": sha256(path), "title_match": match,
+                        "first_page_label": label})
     if low:
         log.warning("%d PDF(s) with title_match below %.1f; check by hand that they are the right paper:\n  %s",
                     len(low), LOW_TITLE_MATCH, "\n  ".join(low))
+    if flagged:
+        log.warning("%d selected PDF(s) whose first page marks them as non-research (first_page_label in "
+                    "papers.csv); check them, or set non_research.first_page_label: reject:\n  %s",
+                    len(flagged), "\n  ".join(flagged))
     log.warning("Wrote %s (%d papers)", papers_csv, len(selected))
 
 

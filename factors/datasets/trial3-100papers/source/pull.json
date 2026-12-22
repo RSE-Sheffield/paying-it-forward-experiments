@@ -32,5 +32,13 @@
   2026
  ],
  "rows": 800,
- "shortfalls": []
+ "shortfalls": [],
+ "enriched": {
+  "date": "2026-12-11",
+  "columns": [
+   "referenced_works_count",
+   "page_span"
+  ],
+  "command": "python3 factors/datasets/trial3-100papers/scripts/enrich_candidates.py"
+ }
 }

@@ -1,0 +1,119 @@
+at,openalex_id,domain,year,access_group,route,outcome,note,url,bytes
+2026-12-14T09:33:00Z,W2760408732,Life Sciences,2017,open,openalex,ok,,https://content.openalex.org/works/W2760408732.pdf,505991
+2026-12-14T09:33:02Z,W2767621570,Life Sciences,2017,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.breast.2017.10.017,
+2026-12-14T09:33:04Z,W2622639570,Life Sciences,2017,open,openalex,ok,,https://content.openalex.org/works/W2622639570.pdf,2007801
+2026-12-14T09:33:06Z,W2713219984,Life Sciences,2017,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fcite.201600190,764537
+2026-12-14T09:33:10Z,W2789821022,Life Sciences,2018,open,openalex,ok,,https://content.openalex.org/works/W2789821022.pdf,886498
+2026-12-14T09:33:12Z,W2862518282,Life Sciences,2018,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fminf.201800022,7219996
+2026-12-14T09:33:16Z,W2946165852,Life Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2946165852.pdf,799027
+2026-12-14T09:33:19Z,W2919136461,Life Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2919136461.pdf,1061268
+2026-12-14T09:33:21Z,W2948649843,Life Sciences,2019,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fane.13137,661023
+2026-12-14T09:33:27Z,W3017158258,Life Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W3017158258.pdf,1232113
+2026-12-14T09:33:29Z,W2997702173,Life Sciences,2020,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fmus.26792,878486
+2026-12-14T09:33:32Z,W3209435940,Life Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W3209435940.pdf,1560977
+2026-12-14T09:33:33Z,W3159571492,Life Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W3159571492.pdf,2617322
+2026-12-14T09:33:35Z,W3202737901,Life Sciences,2021,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fasj.13635,1854857
+2026-12-14T09:33:39Z,W4311628389,Life Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4311628389.pdf,1665532
+2026-12-14T09:33:41Z,W4297833001,Life Sciences,2022,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fppl.13756,6013450
+2026-12-14T09:33:45Z,W4378515193,Life Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4378515193.pdf,15129610
+2026-12-14T09:33:47Z,W4320494892,Life Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4320494892.pdf,6380416
+2026-12-14T09:33:48Z,W4380577236,Life Sciences,2023,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2F1556-4029.15311,2766629
+2026-12-14T09:33:52Z,W4390583951,Life Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4390583951.pdf,2700738
+2026-12-14T09:34:14Z,W4400850929,Life Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4400850929.pdf,6920686
+2026-12-14T09:34:16Z,W4410902313,Life Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4410902313.pdf,2829019
+2026-12-14T09:34:17Z,W4416389724,Life Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4416389724.pdf,2750147
+2026-12-14T09:34:19Z,W4417297863,Life Sciences,2025,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsyn.70036,1042122
+2026-12-14T09:34:22Z,W7127979072,Life Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7127979072.pdf,1353846
+2026-12-14T09:34:24Z,W7128494873,Life Sciences,2026,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fjph.70247,1981198
+2026-12-14T09:34:27Z,W2768094259,Social Sciences,2017,open,publisher,ok,,https://api.elsevier.com/content/article/doi/10.1016/j.apm.2017.10.041,1568186
+2026-12-14T09:34:29Z,W2592145448,Social Sciences,2017,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fasi.23823,537710
+2026-12-14T09:34:32Z,W2922997391,Social Sciences,2018,open,openalex,ok,,https://content.openalex.org/works/W2922997391.pdf,3158344
+2026-12-14T09:34:34Z,W2789385237,Social Sciences,2018,open,openalex,ok,,https://content.openalex.org/works/W2789385237.pdf,613237
+2026-12-14T09:34:36Z,W2546578475,Social Sciences,2018,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fjems.12265,175232
+2026-12-14T09:34:40Z,W2911025927,Social Sciences,2019,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.forpol.2019.01.001,
+2026-12-14T09:34:41Z,W2905505646,Social Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2905505646.pdf,270944
+2026-12-14T09:34:43Z,W2957987650,Social Sciences,2019,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fjaba.598,5807405
+2026-12-14T09:34:47Z,W3025020124,Social Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W3025020124.pdf,146608
+2026-12-14T09:34:48Z,W3037094242,Social Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W3037094242.pdf,2268637
+2026-12-14T09:34:50Z,W3011120078,Social Sciences,2020,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fjoca.12300,2690289
+2026-12-14T09:34:54Z,W3131846554,Social Sciences,2021,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.jhtm.2020.09.001,
+2026-12-14T09:34:55Z,W3206366981,Social Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W3206366981.pdf,766740
+2026-12-14T09:34:57Z,W4205208158,Social Sciences,2021,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fphpr.12808,690698
+2026-12-14T09:35:00Z,W4288430720,Social Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4288430720.pdf,149047
+2026-12-14T09:35:01Z,W4384574013,Social Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4384574013.pdf,313424
+2026-12-14T09:35:03Z,W4307363178,Social Sciences,2022,closed,publisher,ok,first page says 'EDITORIAL': rejected,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fbmb.21683,526545
+2026-12-14T09:35:06Z,W2366106308,Social Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W2366106308.pdf,372441
+2026-12-14T09:35:07Z,W4384790369,Social Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4384790369.pdf,638777
+2026-12-14T09:35:09Z,W4387575093,Social Sciences,2023,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fmar.21924,1088533
+2026-12-14T09:35:12Z,W4403016156,Social Sciences,2024,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.cie.2024.110618,
+2026-12-14T09:35:14Z,W4391095458,Social Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4391095458.pdf,843572
+2026-12-14T09:35:15Z,W4403763136,Social Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4403763136.pdf,291691
+2026-12-14T09:35:37Z,W4403016156,Social Sciences,2024,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.cie.2024.110618,
+2026-12-14T09:35:38Z,W4390644078,Social Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4390644078.pdf,9407240
+2026-12-14T09:35:40Z,W4404571041,Social Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4404571041.pdf,868866
+2026-12-14T09:35:42Z,W4412792846,Social Sciences,2025,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fpits.70060,1040431
+2026-12-14T09:35:45Z,W7214673657,Social Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7214673657.pdf,355187
+2026-12-14T09:35:47Z,W7161809508,Social Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7161809508.pdf,757770
+2026-12-14T09:35:48Z,W7144026136,Social Sciences,2026,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fexsy.70249,2936197
+2026-12-14T09:35:52Z,W2610670795,Physical Sciences,2017,open,openalex,ok,,https://content.openalex.org/works/W2610670795.pdf,1812405
+2026-12-14T09:35:54Z,W2616239480,Physical Sciences,2017,open,openalex,ok,,https://content.openalex.org/works/W2616239480.pdf,1463123
+2026-12-14T09:35:55Z,W2611542284,Physical Sciences,2017,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fcelc.201700208,800635
+2026-12-14T09:35:59Z,W2807895225,Physical Sciences,2018,open,openalex,ok,first page says 'LETTER TO THE EDITOR': rejected,https://content.openalex.org/works/W2807895225.pdf,2944735
+2026-12-14T09:36:01Z,W2776066262,Physical Sciences,2018,open,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fjbm.a.36315,908425
+2026-12-14T09:36:05Z,W2789568364,Physical Sciences,2018,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fgcb.14058,1918945
+2026-12-14T09:36:08Z,W2915144064,Physical Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2915144064.pdf,369717
+2026-12-14T09:36:09Z,W2794958876,Physical Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2794958876.pdf,1467605
+2026-12-14T09:36:11Z,W2923444936,Physical Sciences,2019,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fejlt.201800296,697626
+2026-12-14T09:36:14Z,W3008430374,Physical Sciences,2020,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.jcis.2020.02.087,
+2026-12-14T09:36:16Z,W3092167543,Physical Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W3092167543.pdf,1244892
+2026-12-14T09:36:17Z,W3026416664,Physical Sciences,2020,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fchem.202001671,6478454
+2026-12-14T09:36:21Z,W3127550263,Physical Sciences,2021,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.jtherbio.2021.102864,
+2026-12-14T09:36:23Z,W3132726817,Physical Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W3132726817.pdf,7064902
+2026-12-14T09:36:25Z,W3124695425,Physical Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W3124695425.pdf,857706
+2026-12-14T09:36:26Z,W3216429047,Physical Sciences,2021,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fjhet.4411,1916950
+2026-12-14T09:36:30Z,W4285007708,Physical Sciences,2022,open,publisher,unavailable,first page only: not entitled to the full text,https://api.elsevier.com/content/article/doi/10.1016/j.cej.2022.138025,
+2026-12-14T09:36:32Z,W4309487090,Physical Sciences,2022,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.amc.2022.127701,
+2026-12-14T09:36:33Z,W4304172404,Physical Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4304172404.pdf,6547814
+2026-12-14T09:36:35Z,W4285007708,Physical Sciences,2022,open,publisher,unavailable,first page only: not entitled to the full text,https://api.elsevier.com/content/article/doi/10.1016/j.cej.2022.138025,
+2026-12-14T09:36:36Z,W4309487090,Physical Sciences,2022,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.amc.2022.127701,
+2026-12-14T09:36:38Z,W4284898871,Physical Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4284898871.pdf,6629368
+2026-12-14T09:36:39Z,W4377023435,Physical Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4377023435.pdf,7142277
+2026-12-14T09:36:41Z,W4393282020,Physical Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4393282020.pdf,1515451
+2026-12-14T09:36:43Z,W4313490380,Physical Sciences,2023,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fmma.9013,363723
+2026-12-14T09:36:46Z,W4399591988,Physical Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4399591988.pdf,9296383
+2026-12-14T09:36:48Z,W4403911572,Physical Sciences,2024,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fslct.202304494,4733228
+2026-12-14T09:36:53Z,W4414107982,Physical Sciences,2025,open,publisher,ok,,https://api.elsevier.com/content/article/doi/10.1016/j.jcis.2025.138901,2228333
+2026-12-14T09:36:55Z,W4414428761,Physical Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4414428761.pdf,868684
+2026-12-14T09:36:56Z,W4415171659,Physical Sciences,2025,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Ftqem.70207,1454286
+2026-12-14T09:36:59Z,W7165168092,Physical Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7165168092.pdf,5977111
+2026-12-14T09:37:01Z,W7172153162,Physical Sciences,2026,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fpen.70800,857522
+2026-12-14T09:37:04Z,W2769132469,Health Sciences,2017,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.jneb.2017.09.017,
+2026-12-14T09:37:06Z,W2729301447,Health Sciences,2017,open,publisher,unavailable,first page only: not entitled to the full text,https://api.elsevier.com/content/article/doi/10.1016/j.joen.2017.03.039,
+2026-12-14T09:37:07Z,W2598399288,Health Sciences,2017,open,openalex,ok,,https://content.openalex.org/works/W2598399288.pdf,949384
+2026-12-14T09:37:09Z,W2752235902,Health Sciences,2017,closed,publisher,ok,first page says 'Comment': rejected,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1136%2Fvr.j4051,39665
+2026-12-14T09:37:12Z,W2582755806,Health Sciences,2017,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fpde.13065,139252
+2026-12-14T09:37:15Z,W2901348980,Health Sciences,2018,open,openalex,ok,,https://content.openalex.org/works/W2901348980.pdf,4185786
+2026-12-14T09:37:16Z,W2789725655,Health Sciences,2018,open,openalex,ok,,https://content.openalex.org/works/W2789725655.pdf,267167
+2026-12-14T09:37:18Z,W2905881647,Health Sciences,2018,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Ftox.22683,3073849
+2026-12-14T09:37:21Z,W2911358183,Health Sciences,2019,open,openalex,ok,,https://content.openalex.org/works/W2911358183.pdf,821417
+2026-12-14T09:37:23Z,W2938318087,Health Sciences,2019,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fevj.13128,509725
+2026-12-14T09:37:26Z,W3109798949,Health Sciences,2020,open,publisher,unavailable,HTTP 403: AUTHENTICATION_ERROR,https://api.elsevier.com/content/article/doi/10.1016/j.appet.2020.105059,
+2026-12-14T09:37:27Z,W2994386458,Health Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W2994386458.pdf,993437
+2026-12-14T09:37:29Z,W3011636875,Health Sciences,2020,open,openalex,ok,,https://content.openalex.org/works/W3011636875.pdf,702486
+2026-12-14T09:37:31Z,W3012957830,Health Sciences,2020,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fjvp.12857,560354
+2026-12-14T09:37:34Z,W4200176677,Health Sciences,2021,open,openalex,ok,,https://content.openalex.org/works/W4200176677.pdf,369078
+2026-12-14T09:37:36Z,W3207625235,Health Sciences,2021,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fahe.12749,1039247
+2026-12-14T09:37:39Z,W4307239207,Health Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4307239207.pdf,361998
+2026-12-14T09:37:40Z,W4311970241,Health Sciences,2022,open,openalex,ok,,https://content.openalex.org/works/W4311970241.pdf,247013
+2026-12-14T09:37:42Z,W4206687753,Health Sciences,2022,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Feve.13619,229501
+2026-12-14T09:37:45Z,W4318042222,Health Sciences,2023,open,openalex,ok,,https://content.openalex.org/works/W4318042222.pdf,1326998
+2026-12-14T09:37:46Z,W4317209392,Health Sciences,2023,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fstar.202200197,363270
+2026-12-14T09:37:50Z,W4402842206,Health Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4402842206.pdf,564344
+2026-12-14T09:37:52Z,W4400607092,Health Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4400607092.pdf,902838
+2026-12-14T09:37:54Z,W4390699800,Health Sciences,2024,open,openalex,ok,,https://content.openalex.org/works/W4390699800.pdf,402814
+2026-12-14T09:37:55Z,W4410826088,Health Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4410826088.pdf,1625937
+2026-12-14T09:37:56Z,W4408245172,Health Sciences,2025,closed,publisher,ok,first page says 'EDITORIAL': rejected,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fncp.11276,779818
+2026-12-14T09:38:00Z,W4413835083,Health Sciences,2025,open,openalex,ok,,https://content.openalex.org/works/W4413835083.pdf,1942266
+2026-12-14T09:38:01Z,W7160170908,Health Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7160170908.pdf,2270759
+2026-12-14T09:38:03Z,W7126247549,Health Sciences,2026,open,openalex,ok,,https://content.openalex.org/works/W7126247549.pdf,1517447
+2026-12-14T09:38:05Z,W7160040571,Health Sciences,2026,closed,publisher,ok,,https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fcche.70071,4309602
